@@ -1,0 +1,8 @@
+# Ignorar todo lo que esté en AddOns
+/*
+
+# Pero no ignorar la carpeta DiceMaster
+!/DiceMaster
+
+# Ignorar también el contenido de las otras carpetas (opcional, pero asegura)
+!/.gitignore
