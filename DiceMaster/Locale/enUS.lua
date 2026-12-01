@@ -863,6 +863,8 @@ L["Learn Skill"] = "Learn Skill"
 L["Skills:"] = "Skills:"
 L["Rank:"] = "Rank:"
 L["Click to select an icon for this skill."] = "Click to select an icon for this skill."
+L["Estatus"] = "Status"
+L["Conjuros"] = "Spells"
 
 
 -- Exponer la tabla L para que el XML y otros archivos la puedan usar

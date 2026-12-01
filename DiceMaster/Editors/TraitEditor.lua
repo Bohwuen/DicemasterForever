@@ -142,7 +142,7 @@ StaticPopupDialogs["DICEMASTER4_IMPORTITEM"] = {
   text = L["Paste an import code into the field below and select 'Import' to import the item."],
   button1 = L["Import"],
   button2 = L["CANCEL"],
-  button2 = L["CANCEL"],
+  button2 = "CANCEL",
   OnShow = function (self, data)
     self.EditBox:SetText( "" )
 	self.EditBox:SetFocus()

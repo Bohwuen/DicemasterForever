@@ -864,6 +864,8 @@ L["Learn Skill"] = "Aprender habilidad"
 L["Skills:"] = "Habilidades:"
 L["Rank:"] = "Rango:"
 L["Click to select an icon for this skill."] = "Haz clic para seleccionar un icono para esta habilidad."
+L["Estatus"] = "Estatus"
+L["Conjuros"] = "Conjuros"
 
 
 
