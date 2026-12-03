@@ -1,7 +1,7 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/ ..\..\FrameXML\UI.xsd">
   
   <!-- Template for the model buttons in the model selector. -->
-  <PlayerModel name="DiceMasterModelPickerButton" virtual="true">
+    <Model name="DiceMasterModelPickerButton" virtual="true">
     <Size x="78" y="104"/>
 	<Layers>
 		<Layer level="OVERLAY" textureSubLevel="-1">
@@ -40,7 +40,7 @@
         GameTooltip:Hide()
       </OnLeave>
     </Scripts>
-  </PlayerModel>
+    </Model>
   
   <!-- The icon selector, shown when you click on the trait icon to edit the texture. -->
   <Frame name="DiceMasterModelPicker" parent="UIParent" hidden="true" inherits="SimplePanelTemplate" frameStrata="DIALOG" toplevel="true">

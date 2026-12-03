@@ -191,7 +191,10 @@ function Me.ModelPicker_RefreshGrid()
 			v:SetHeight(104)
 			v:Show()
 			v:ClearModel()
-			v:SetDisplayInfo(displayID)
+			local success = pcall(function() v:SetDisplayInfo(displayID) end)
+			if not success then
+				v:Hide()
+			end
 			v.filePath = filePath;
 			
 			if Me.ModelEditing.checked == displayID then
