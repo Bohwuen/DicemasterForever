@@ -15,20 +15,23 @@ local eventMap = { }
 -- When the player changes their target.
 --
 function eventMap.PLAYER_TARGET_CHANGED()
-	
-	if UnitExists("target") and UnitIsPlayer("target") 
-	        and UnitIsFriend( "player", "target" )
-			and UnitIsSameServer( "target" )
-			and UnitIsConnected( "target" ) then
-	   
-		-- Inspect target if they are a friendly unit.
-		Me.Inspect_Open( UnitName( "target" ))
-	else
-	
-		-- Reset inspect frame otherwise.
-		Me.Inspect_Open( nil )
-	end
-	
+    -- Limpiamos el nombre del target
+    local name = Me.GetCleanPlayerName(UnitName("target"))
+    
+    if not name or name == "" then
+        Me.Inspect_Open(nil)
+        return
+    end
+    
+    -- Solo si el target es un jugador (comprobación flexible)
+    -- En Forever, UnitIsPlayer falla con apellidos, así que usamos UnitIsConnected
+    if not UnitIsConnected("target") then
+        Me.Inspect_Open(nil)
+        return
+    end
+    
+    -- Intentamos abrir la inspección con el nombre limpio
+    Me.Inspect_Open(name)
 end
 
 -------------------------------------------------------------------------------

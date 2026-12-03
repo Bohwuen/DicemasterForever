@@ -1873,31 +1873,19 @@ end
 -- ADDON_LOADED handler
 --
 function Me.Inspect_Init()
-	-- Enganchar el clic del TargetFrame nativo de Blizzard
-	local targetFrame = _G["TargetFrame"]
-	if targetFrame then
-		targetFrame:HookScript("OnMouseDown", function(self, button)
-			if button == "LeftButton" then
-				local name = Me.GetCleanPlayerName(UnitName("target"))
-				if name then 
-					Me.Inspect_Open(name) 
-				end
-			end
-		end)
-	end
-	
-	-- Enganchar el clic del PlayerFrame nativo (tu propio retrato)
-	local playerFrame = _G["PlayerFrame"]
-	if playerFrame then
-		playerFrame:HookScript("OnMouseDown", function(self, button)
-			if button == "LeftButton" then
-				local name = Me.GetCleanPlayerName(UnitName("player"))
-				if name then 
-					Me.Inspect_Open(name) 
-				end
-			end
-		end)
-	end
+    -- Enganchar el evento de cambio de objetivo
+    local f = CreateFrame("Frame")
+    f:RegisterEvent("PLAYER_TARGET_CHANGED")
+    f:SetScript("OnEvent", function(self, event)
+        if event == "PLAYER_TARGET_CHANGED" then
+            if UnitIsPlayer("target") then
+                local name = Me.GetCleanPlayerName(UnitName("target"))
+                if name and Me.inspectData[name] and Me.inspectData[name].hasDM4 then
+                    Me.Inspect_Open(name)
+                end
+            end
+        end
+    end)
 end
 
 
