@@ -2122,12 +2122,15 @@
 					</Anchor>
 				</Anchors>
 			</StatusBar>
-			<Button name="$parentNewButton" inherits="UIPanelButtonTemplate" text="NEW">
+			<Button name="$parentNewButton" inherits="UIPanelButtonTemplate">
 				<Size x="85" y="22"/>
 				<Anchors>
 					<Anchor point="BOTTOMRIGHT" relativeTo="DiceMasterTraitEditor" relativePoint="BOTTOMRIGHT" x="-6" y="4"/>
 				</Anchors>
 				<Scripts>
+					<OnLoad>
+						self:SetText(L["New"])
+					</OnLoad>
 					<OnClick>
 						DiceMaster4.SkillEditor_Open()
 					</OnClick>

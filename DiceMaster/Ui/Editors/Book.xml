@@ -450,7 +450,7 @@
 							</Anchors>
 							<Scripts>
 								<OnLoad>
-									DiceMaster4.SetupTooltip( self, nil, "|cFFFFD100Click to insert a colour tag." )
+									DiceMaster4.SetupTooltip( self, nil, "|cFFFFD100" .. L["Click to insert a colour tag."] )
 									self.icon:SetTexCoord( 0, 0.25, 0, 0.25 )
 								</OnLoad>
 								<OnClick>

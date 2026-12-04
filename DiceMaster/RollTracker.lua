@@ -1791,7 +1791,7 @@ function Me.DiceMasterMapNodes_New()
 	
 	local newMapNode = {
 		icon = "Object";
-		title = "New Map Node";
+		title = L["New Map Node"];
 		description = "";
 		coordX = x;
 		coordY = y;

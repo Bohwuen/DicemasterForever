@@ -475,12 +475,15 @@
 			</Anchors>
 		</Button>
 		
-		<Button name="$parentSaveButton" inherits="UIPanelButtonTemplate" text="Save">
+		<Button name="$parentSaveButton" inherits="UIPanelButtonTemplate">
 			<Size x="85" y="22"/>
 			<Anchors>
 				<Anchor point="BOTTOMLEFT" x="6" y="4"/>
 			</Anchors>
 			<Scripts>
+				<OnLoad>
+					self:SetText(L["Save"])
+				</OnLoad>
 				<OnClick>
 					DiceMaster4.LearnRecipeEditor_Save()
 				</OnClick>

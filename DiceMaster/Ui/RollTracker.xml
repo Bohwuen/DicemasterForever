@@ -119,10 +119,15 @@
 						<Anchor point="TOPLEFT" x="70" y="-20"/>
 					</Anchors>
 				</FontString>
-				<FontString parentKey="AverageLabel" inherits="GameFontNormalSmall" text="Average Roll:">
+				<FontString parentKey="AverageLabel" inherits="GameFontNormalSmall">
 					<Anchors>
 						<Anchor point="TOPLEFT" relativeKey="$parent.Name" relativePoint="BOTTOMLEFT" x="0" y="-22"/>
 					</Anchors>
+					<Scripts>
+						<OnLoad>
+							self:SetText(L["Average Roll:"])
+						</OnLoad>
+					</Scripts>
 				</FontString>
 				<FontString parentKey="AverageText" inherits="GameFontHighlight" justifyH="LEFT" text="--">
 					<Size x="147" y="12"/>
@@ -130,20 +135,35 @@
 						<Anchor point="LEFT" relativeKey="$parent.AverageLabel" relativePoint="RIGHT" x="2" y="0"/>
 					</Anchors>
 				</FontString>
-				<FontString parentKey="RollHistoryLabel" inherits="GameFontNormalSmall" text="Roll">
+				<FontString parentKey="RollHistoryLabel" inherits="GameFontNormalSmall">
 					<Anchors>
 						<Anchor point="TOPLEFT" x="20" y="-120"/>
 					</Anchors>
+					<Scripts>
+						<OnLoad>
+							self:SetText(L["Roll"])
+						</OnLoad>
+					</Scripts>
 				</FontString>
-				<FontString parentKey="TimestampHistoryLabel" inherits="GameFontNormalSmall" text="Time">
+				<FontString parentKey="TimestampHistoryLabel" inherits="GameFontNormalSmall">
 					<Anchors>
 						<Anchor point="LEFT" relativeKey="$parent.RollHistoryLabel" relativePoint="RIGHT" x="50" y="0"/>
 					</Anchors>
+					<Scripts>
+						<OnLoad>
+							self:SetText(L["Time"])
+						</OnLoad>
+					</Scripts>
 				</FontString>
-				<FontString parentKey="TypeHistoryLabel" inherits="GameFontNormalSmall" text="Type">
+				<FontString parentKey="TypeHistoryLabel" inherits="GameFontNormalSmall">
 					<Anchors>
 						<Anchor point="LEFT" relativeKey="$parent.TimestampHistoryLabel" relativePoint="RIGHT" x="28" y="0"/>
 					</Anchors>
+					<Scripts>
+						<OnLoad>
+							self:SetText(L["Type"])
+						</OnLoad>
+					</Scripts>
 				</FontString>
 			</Layer>
 			<Layer level="OVERLAY">
@@ -205,7 +225,7 @@
 				<Scripts>
 					<OnEnter>
 						GameTooltip:SetOwner(self, "ANCHOR_RIGHT", -54, 0);
-						GameTooltip:SetText("Salud", 1, 1, 1);
+						GameTooltip:SetText(L["Health"], 1, 1, 1);
 						GameTooltip:AddLine(L["Represents the health of this character."], nil, nil, nil, true);
 						GameTooltip:Show();
 					</OnEnter>
@@ -221,10 +241,15 @@
 				</Anchors>
 				<Layers>
 					<Layer level="OVERLAY">
-						<FontString name="$parentRank" inherits="TextStatusBarText" parentKey ="rankText" text="XP: 0/0" hidden="true">
+						<FontString name="$parentRank" inherits="TextStatusBarText" parentKey ="rankText" hidden="true">
 							<Anchors>
 								<Anchor point="CENTER" x="0" y="0"/>
 							</Anchors>
+							<Scripts>
+								<OnLoad>
+									self:SetText(L["XP: 0/0"])
+								</OnLoad>
+							</Scripts>
 						</FontString>
 						<Texture name="$parentLeft" atlas="PetJournal-ExpBar-Left" useAtlasSize="true">
 							<Anchors>
@@ -300,7 +325,7 @@
 					<OnEnter>
 						self.rankText:Show();
 						GameTooltip:SetOwner(self, "ANCHOR_RIGHT", -162, 0);
-						GameTooltip:SetText("Experience", 1, 1, 1);
+						GameTooltip:SetText(L["Experience"], 1, 1, 1);
 						GameTooltip:AddLine( self:GetValue() .. "/100 (" .. self:GetValue() .. "%)" );
 						GameTooltip:Show();
 					</OnEnter>
@@ -310,12 +335,14 @@
 					</OnLeave>
 				</Scripts>
 			</StatusBar>
-			<Button parentKey="GrantLevelButton" inherits="UIPanelButtonTemplate" text="Grant Level">
-				<Size x="74" y="22"/>
+				<Button parentKey="GrantLevelButton" inherits="UIPanelButtonTemplate">				<Size x="74" y="22"/>
 				<Anchors>
 					<Anchor point="TOP" relativeKey="$parent.xpBar" relativePoint="BOTTOM" x="0" y="-2"/>
 				</Anchors>
 				<Scripts>
+				        <OnLoad>
+							self:SetText(L["Grant Level"])
+						</OnLoad>
 					<OnUpdate>
 						if UnitIsGroupLeader("player", 1) then	
 							self:Enable()
@@ -331,12 +358,15 @@
 				<HighlightFont style="GameFontHighlightSmall"/>
 				<DisabledFont style="GameFontDisableSmall"/>
 			</Button>
-			<Button parentKey="GrantXPButton" inherits="UIPanelButtonTemplate" text="Grant XP">
+			<Button parentKey="GrantXPButton" inherits="UIPanelButtonTemplate">
 				<Size x="74" y="22"/>
 				<Anchors>
 					<Anchor point="RIGHT" relativeKey="$parent.GrantLevelButton" relativePoint="LEFT" x="0" y="0"/>
 				</Anchors>
 				<Scripts>
+					<OnLoad>
+						self:SetText(L["Grant XP"])
+					</OnLoad>
 					<OnUpdate>
 						if UnitIsGroupLeader("player", 1) then	
 							self:Enable()
@@ -352,12 +382,15 @@
 				<HighlightFont style="GameFontHighlightSmall"/>
 				<DisabledFont style="GameFontDisableSmall"/>
 			</Button>
-			<Button parentKey="ResetLevelButton" inherits="UIPanelButtonTemplate" text="Reset Level">
+			<Button parentKey="ResetLevelButton" inherits="UIPanelButtonTemplate">
 				<Size x="74" y="22"/>
 				<Anchors>
 					<Anchor point="LEFT" relativeKey="$parent.GrantLevelButton" relativePoint="RIGHT" x="0" y="0"/>
 				</Anchors>
 				<Scripts>
+					<OnLoad>
+						self:SetText(L["Reset Level"])
+					</OnLoad>
 					<OnUpdate>
 						if UnitIsGroupLeader("player", 1) then	
 							self:Enable()
@@ -418,75 +451,87 @@
 					</Layer>
 				</Layers>
 			</ScrollFrame>
-			<Button parentKey="ClearButton" inherits="UIPanelButtonTemplate" text="Clear">
-				<Size x="110" y="22"/>
-				<Anchors>
-					<Anchor point="BOTTOMLEFT" x="15" y="38"/>
-				</Anchors>
-				<Scripts>
-					<OnClick>
-						DiceMaster4.HistoryRolls[DiceMasterRollFrame.DetailFrame.name] = {}
-						DiceMaster4.DiceMasterRollDetailFrame_Update()
-						PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
-					</OnClick>
-				</Scripts>
-				<NormalFont style="GameFontNormalSmall"/>
-				<HighlightFont style="GameFontHighlightSmall"/>
-				<DisabledFont style="GameFontDisableSmall"/>
-			</Button>
-			<Button parentKey="MessageButton" inherits="UIPanelButtonTemplate" text="Send Message">
-				<Size x="110" y="22"/>
-				<Anchors>
-					<Anchor point="LEFT" relativeKey="$parent.ClearButton" relativePoint="RIGHT" x="1" y="0"/>
-				</Anchors>
-				<Scripts>
-					<OnClick>
-						ChatFrame_SendTell(DiceMasterRollTracker.selectedName);
-						PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
-					</OnClick>
-				</Scripts>
-				<NormalFont style="GameFontNormalSmall"/>
-				<HighlightFont style="GameFontHighlightSmall"/>
-				<DisabledFont style="GameFontDisableSmall"/>
-			</Button>
-			<Button parentKey="SendBannerButton" inherits="UIPanelButtonTemplate" text="Send Banner...">
-				<Size x="110" y="22"/>
-				<Anchors>
-					<Anchor point="TOP" relativeKey="$parent.ClearButton" relativePoint="BOTTOM" x="0" y="0"/>
-				</Anchors>
-				<Scripts>
-					<OnClick>
-						if DiceMaster4.IsLeader( false ) then
-							DiceMasterBannerPromptDialog.target = DiceMasterRollTracker.selectedName
-							DiceMasterBannerPromptDialog:Show()	PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
-						end
-					</OnClick>
-					<OnUpdate>
-						if DiceMaster4.IsLeader( false ) then
-							self:Enable()
-						else
-							self:Disable()
-						end
-					</OnUpdate>
-				</Scripts>
-				<NormalFont style="GameFontNormalSmall"/>
-				<HighlightFont style="GameFontHighlightSmall"/>
-				<DisabledFont style="GameFontDisableSmall"/>
-			</Button>
-			<Button parentKey="SendBuffButton" inherits="UIPanelButtonTemplate" text="Apply Buff">
-				<Size x="110" y="22"/>
-				<Anchors>
-					<Anchor point="LEFT" relativeKey="$parent.SendBannerButton" relativePoint="RIGHT" x="1" y="0"/>
-				</Anchors>
-				<Scripts>
-					<OnClick>
-						DiceMaster4.DMBuffEditor_Open()
-					</OnClick>
-				</Scripts>
-				<NormalFont style="GameFontNormalSmall"/>
-				<HighlightFont style="GameFontHighlightSmall"/>
-				<DisabledFont style="GameFontDisableSmall"/>
-			</Button>
+				<Button parentKey="ClearButton" inherits="UIPanelButtonTemplate">
+					<Size x="110" y="22"/>
+					<Anchors>
+						<Anchor point="BOTTOMLEFT" x="15" y="38"/>
+					</Anchors>
+					<Scripts>
+						<OnLoad>
+							self:SetText(L["Clear"])
+						</OnLoad>
+						<OnClick>
+							DiceMaster4.HistoryRolls[DiceMasterRollFrame.DetailFrame.name] = {}
+							DiceMaster4.DiceMasterRollDetailFrame_Update()
+							PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
+						</OnClick>
+					</Scripts>
+					<NormalFont style="GameFontNormalSmall"/>
+					<HighlightFont style="GameFontHighlightSmall"/>
+					<DisabledFont style="GameFontDisableSmall"/>
+				</Button>
+				<Button parentKey="MessageButton" inherits="UIPanelButtonTemplate">
+					<Size x="110" y="22"/>
+					<Anchors>
+						<Anchor point="LEFT" relativeKey="$parent.ClearButton" relativePoint="RIGHT" x="1" y="0"/>
+					</Anchors>
+					<Scripts>
+						<OnLoad>
+							self:SetText(L["Send Message"])
+						</OnLoad>
+						<OnClick>
+							ChatFrame_SendTell(DiceMasterRollTracker.selectedName);
+							PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
+						</OnClick>
+					</Scripts>
+					<NormalFont style="GameFontNormalSmall"/>
+					<HighlightFont style="GameFontHighlightSmall"/>
+					<DisabledFont style="GameFontDisableSmall"/>
+				</Button>
+				<Button parentKey="SendBannerButton" inherits="UIPanelButtonTemplate">
+					<Size x="110" y="22"/>
+					<Anchors>
+						<Anchor point="TOP" relativeKey="$parent.ClearButton" relativePoint="BOTTOM" x="0" y="0"/>
+					</Anchors>
+					<Scripts>
+						<OnLoad>
+							self:SetText(L["Send Banner..."])
+						</OnLoad>
+						<OnClick>
+							if DiceMaster4.IsLeader( false ) then
+								DiceMasterBannerPromptDialog.target = DiceMasterRollTracker.selectedName
+								DiceMasterBannerPromptDialog:Show()	PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
+							end
+						</OnClick>
+						<OnUpdate>
+							if DiceMaster4.IsLeader( false ) then
+								self:Enable()
+							else
+								self:Disable()
+							end
+						</OnUpdate>
+					</Scripts>
+					<NormalFont style="GameFontNormalSmall"/>
+					<HighlightFont style="GameFontHighlightSmall"/>
+					<DisabledFont style="GameFontDisableSmall"/>
+				</Button>
+				<Button parentKey="SendBuffButton" inherits="UIPanelButtonTemplate">
+					<Size x="110" y="22"/>
+					<Anchors>
+						<Anchor point="LEFT" relativeKey="$parent.SendBannerButton" relativePoint="RIGHT" x="1" y="0"/>
+					</Anchors>
+					<Scripts>
+						<OnLoad>
+							self:SetText(L["Apply Buff"])
+						</OnLoad>
+						<OnClick>
+							DiceMaster4.DMBuffEditor_Open()
+						</OnClick>
+					</Scripts>
+					<NormalFont style="GameFontNormalSmall"/>
+					<HighlightFont style="GameFontHighlightSmall"/>
+					<DisabledFont style="GameFontDisableSmall"/>
+				</Button>
 		</Frames>
 		<Scripts>
 			<OnLoad inherit="prepend">
@@ -571,10 +616,8 @@
 
 				GameTooltip:SetOwner(self, "ANCHOR_RIGHT", 0, 0);
 				GameTooltip:SetText( name, 1, 0.82, 0);
-				GameTooltip:AddLine( "Level " .. level .. " " .. race .. " " .. class, 1, 1, 1);
-				GameTooltip:AddLine( "&lt;Click izquierdo para seleccionar objetivo&gt;", 0.44, 0.44, 0.44 );
-				GameTooltip:Show();
-			</OnEnter>
+				GameTooltip:AddLine( L["Level %d %s %s"]:format(level, race, class), 1, 1, 1);
+				GameTooltip:AddLine( L["&lt;Left Click to select target&gt;"], 0.44, 0.44, 0.44 );			</OnEnter>
 			<OnLeave>
 				GameTooltip:Hide();
 			</OnLeave>
@@ -709,7 +752,7 @@
 				<Scripts>
 					<OnEnter>
 						GameTooltip:SetOwner(self, "ANCHOR_RIGHT", -54, 0);
-						GameTooltip:SetText("Salud", 1, 1, 1);
+						GameTooltip:SetText(L["Health"], 1, 1, 1);
 						GameTooltip:AddLine(L["Represents the health of this character."], nil, nil, nil, true);
 						GameTooltip:Show();
 					</OnEnter>
@@ -745,14 +788,24 @@
 						<Anchor point="TOPLEFT" x="10" y="-3"/>
 					</Anchors>
 				</Texture>
-				<FontString name="$parentTitle" inherits="GameFontHighlightSmall" justifyH="LEFT" text="Title">
+				<FontString name="$parentTitle" inherits="GameFontHighlightSmall" justifyH="LEFT" text="">
 					<Size x="75" y="14"/>
 					<Anchors>
 						<Anchor point="LEFT" relativeTo="$parentIcon" relativePoint="RIGHT" x="4" y="0"/>
 					</Anchors>
+					<scripts>
+						<onLoad>
+							self:SetText(L["Title"])
+						</onLoad>	
+					</scripts>
 				</FontString>
-				<FontString name="$parentZone" inherits="GameFontHighlightSmall" justifyH="LEFT" text="Description">
+				<FontString name="$parentZone" inherits="GameFontHighlightSmall" justifyH="LEFT" text="">
 					<Size x="110" y="14"/>
+					<scripts>
+						<onLoad>
+							self:SetText(L["Zone"])
+						</onLoad>
+					</scripts>	
 					<Anchors>
 						<Anchor point="LEFT" relativeTo="$parentTitle" relativePoint="RIGHT" x="5" y="0"/>
 					</Anchors>
@@ -760,12 +813,15 @@
 				</Layer>
 		</Layers>
 		<Frames>
-			<Button name="$parentViewButton" inherits="UIPanelButtonTemplate" text="View">
+			<Button name="$parentViewButton" inherits="UIPanelButtonTemplate">
 				<Size x="60" y="16"/>
 				<Anchors>
 					<Anchor point="LEFT" relativeTo="$parentZone" relativePoint="RIGHT" x="10" y="0"/>
 				</Anchors>
 				<Scripts>
+				        <OnLoad>
+							self:SetText(L["View"])
+						</OnLoad>
 					<OnClick>
 						DiceMaster4.DiceMasterMapNodes_View( self )
 					</OnClick>
@@ -856,11 +912,16 @@
 					</Anchors>
 					<Layers>
 						<Layer level="ARTWORK">
-					  <FontString name="$parentDCThresholdTitle" inherits="GameFontNormalLeft" justifyH="left" text="Difficulty Class:">
+					  <FontString name="$parentDCThresholdTitle" inherits="GameFontNormalLeft" justifyH="left">
 							<Size x="100" y="12"/>
 							<Anchors>
 							  <Anchor point="RIGHT" relativePoint="LEFT" x="0" y="0"/> 
 							</Anchors>
+							<Scripts>
+								<OnLoad>
+									self:SetText(L["Difficulty Class:"])
+								</OnLoad>
+							</Scripts>
 						</FontString>
 					  </Layer>
 					</Layers>
@@ -880,12 +941,13 @@
 					</Scripts>
 				</EditBox>
 
-				<Button name="RollTrackerColumnHeader1" inherits="UIPanelButtonTemplate" text="Name">
+				<Button name="RollTrackerColumnHeader1" inherits="UIPanelButtonTemplate">
 					<Anchors>
 						<Anchor point="TOPLEFT" x="7" y="-57"/>
 					</Anchors>
 					<Scripts>
 						<OnLoad>
+							self:SetText(L["Name"])
 							self:SetWidth(73);
 							self.sortKey = "name";
 							self.reversed = false;
@@ -898,12 +960,13 @@
 					</Scripts>
 				</Button>
 				
-				<Button name="RollTrackerColumnHeader2" inherits="UIPanelButtonTemplate" text="Roll">
+				<Button name="RollTrackerColumnHeader2" inherits="UIPanelButtonTemplate">
 					<Anchors>
 						<Anchor point="LEFT" relativeTo="RollTrackerColumnHeader1" relativePoint="RIGHT" x="-2" y="0"/>
 					</Anchors>
 					<Scripts>
 						<OnLoad>
+							self:SetText(L["Roll"])
 							self:SetWidth(44);
 							self.sortKey = "roll";
 							self.reversed = false;
@@ -916,12 +979,13 @@
 					</Scripts>
 				</Button>
 				
-				<Button name="RollTrackerColumnHeader3" inherits="UIPanelButtonTemplate" text="Type">
+				<Button name="RollTrackerColumnHeader3" inherits="UIPanelButtonTemplate">
 					<Anchors>
 						<Anchor point="LEFT" relativeTo="RollTrackerColumnHeader2" relativePoint="RIGHT" x="-2" y="0"/>
 					</Anchors>
 					<Scripts>
 						<OnLoad>
+							self:SetText(L["Type"])
 							self:SetWidth(101);
 							self.sortKey = "rollType";
 							self.reversed = false;
@@ -934,12 +998,13 @@
 					</Scripts>
 				</Button>
 				
-				<Button name="RollTrackerColumnHeader4" inherits="UIPanelButtonTemplate" text="Time">
+				<Button name="RollTrackerColumnHeader4" inherits="UIPanelButtonTemplate">
 					<Anchors>
 						<Anchor point="LEFT" relativeTo="RollTrackerColumnHeader3" relativePoint="RIGHT" x="-2" y="0"/>
 					</Anchors>
 					<Scripts>
 						<OnLoad>
+							self:SetText(L["Time"])
 							self:SetWidth(60);
 							self.sortKey = "time";
 							self.reversed = false;
@@ -976,12 +1041,15 @@
 						</Anchors>
 				</Button>
 				
-				<Button name="$parentBannerButton" inherits="UIPanelButtonTemplate" text="Send Banner...">
+				<Button name="$parentBannerButton" inherits="UIPanelButtonTemplate" text="">
 					<Size x="150" y="22"/>
 					<Anchors>
 						<Anchor point="BOTTOMRIGHT" x="-6" y="4"/>
 					</Anchors>
 					<Scripts>
+						<OnLoad>
+							self:SetText(L["Send Banner..."])
+						</OnLoad>
 						<OnClick>
 							if DiceMaster4.IsLeader( false ) then
 								DiceMasterBannerPromptDialog.target = "RAID"
@@ -998,12 +1066,15 @@
 					</Scripts>
 				</Button>
 				
-				<Button name="$parentRefreshButton" inherits="UIPanelButtonTemplate" text="Clear">
+				<Button name="$parentRefreshButton" inherits="UIPanelButtonTemplate" text="">
 					<Size x="85" y="22"/>
 					<Anchors>
 						<Anchor point="BOTTOMLEFT" relativeTo="DiceMasterRollFrame" x="4" y="4"/>
 					</Anchors>
 					<Scripts>
+						<OnLoad>
+							self:SetText(L["Clear"])
+						</OnLoad>
 						<OnClick>
 							DiceMaster4.SavedRolls = {}
 							DiceMasterRollTracker.selected = nil;
@@ -1068,7 +1139,7 @@
 					
 					<Scripts>
 						<OnLoad>
-							_G[self:GetName().."Text"]:SetText("|cFFFFD100Allow Raid Assistants to Editar")
+							_G[self:GetName().."Text"]:SetText("|cFFFFD100" .. L["Allow Raid Assistants to Edit"])
 							self:Hide()
 						</OnLoad>
 						<OnClick>
@@ -1128,7 +1199,7 @@
 							self:GetParent():SetScrollChild( self )
 							self:SetMaxLetters( 4000 )
 							self:Disable()
-							self.Instructions:SetText("Record public notes here that the rest of your group can see. Only the group leader can edit these notes.|n|nEnable the option above to grant raid assistants editing privileges.")
+							self.Instructions:SetText(L["Record public notes here that the rest of your group can see. Only the group leader can edit these notes.|n|nEnable the option above to grant raid assistants editing privileges."])
 						  </OnLoad>
 						  <OnEditFocusGained function="DiceMasterNotesEditBox_OnEditFocusGained"/>
 						  <OnEditFocusLost function="DiceMasterNotesEditBox_OnEditFocusLost"/>
@@ -1154,7 +1225,7 @@
 						</Anchors>
 						<Scripts>
 							<OnLoad>
-								DiceMaster4.SetupTooltip( self, nil, "|cFFFFD100Click to clear the notes field." )
+								DiceMaster4.SetupTooltip( self, nil, "|cFFFFD100" .. L["Click to clear the notes field."] )
 								self.icon:SetTexCoord( 0.25, 0.5, 0, 0.25 )
 							</OnLoad>
 							<OnClick>
@@ -1176,7 +1247,7 @@
 						</Anchors>
 						<Scripts>
 							<OnLoad>
-								DiceMaster4.SetupTooltip( self, nil, "|cFFFFD100Click to insert a colour tag." )
+								DiceMaster4.SetupTooltip( self, nil, "|cFFFFD100" .. L["Click to insert a colour tag."] )
 								self.icon:SetTexCoord( 0, 0.25, 0, 0.25 )
 							</OnLoad>
 							<OnClick>
@@ -1478,12 +1549,15 @@
 					</Layers>
 				</ScrollFrame>
 				
-				<Button name="$parentRefreshButton" inherits="UIPanelButtonTemplate" text="Refresh">
+				<Button name="$parentRefreshButton" inherits="UIPanelButtonTemplate">
 					<Size x="92" y="22"/>
 					<Anchors>
 						<Anchor point="BOTTOMLEFT" x="6" y="4"/>
 					</Anchors>
 					<Scripts>
+					    <OnLoad>
+							self:SetText(L["Refresh"])
+						</OnLoad>
 						<OnUpdate>
 							if IsInGroup( LE_PARTY_CATEGORY_HOME ) then	
 								self:Enable()
@@ -1497,12 +1571,15 @@
 					</Scripts>
 				</Button>
 				
-				<Button name="$parentDMBuffButton" inherits="UIPanelButtonTemplate" text="Apply Buff...">
+				<Button name="$parentDMBuffButton" inherits="UIPanelButtonTemplate">
 					<Size x="150" y="22"/>
 					<Anchors>
 						<Anchor point="BOTTOMRIGHT" x="-6" y="4"/>
 					</Anchors>
 					<Scripts>
+					    <OnLoad>
+							self:SetText(L["Apply Buff..."])
+						</OnLoad>
 						<OnClick>
 							DiceMaster4.DMBuffEditor_Open()
 						</OnClick>
@@ -1512,7 +1589,7 @@
 			</Frames>
 			<Scripts>
 				<OnLoad>
-					self.inset.Text:SetText("|cFFffd100While in a group, you can view the health, level, and experience of all group members.|r|n|n- You can target a group member by clicking on their portrait, or click on their nameplate for more information.|n|n- The group leader can grant experience and levels to the players selected from this list.|n|n- The group leader cannot grant themselves experience or levels.|n|n- Once a player reaches 100 experience, they advance to the next level.")
+					self.inset.Text:SetText("|cFFffd100" .. L["While in a group, you can view the health, level, and experience of all group members.|r|n|n- You can target a group member by clicking on their portrait, or click on their nameplate for more information.|n|n- The group leader can grant experience and levels to the players selected from this list.|n|n- The group leader cannot grant themselves experience or levels.|n|n- Once a player reaches 100 experience, they advance to the next level."])
 				</OnLoad>
 				<OnShow>
 					DiceMaster4.DMRosterFrame_OnShow()
@@ -1552,11 +1629,16 @@
 							</Anchors>
 							<Layers>
 								<Layer level="ARTWORK">
-							  <FontString name="$parentNodeNameTitle" inherits="GameFontNormalLeft" justifyH="left" text="Title">
+							  <FontString name="$parentNodeNameTitle" inherits="GameFontNormalLeft" justifyH="left">
 									<Size x="150" y="12"/>
 									<Anchors>
 									  <Anchor point="TOPLEFT" x="0" y="18"/> 
 									</Anchors>
+									    <Scripts>
+										<OnLoad>
+											self:SetText(L["Title"])
+										</OnLoad>
+									</Scripts>
 								</FontString>
 							  </Layer>
 							</Layers>
@@ -1588,21 +1670,27 @@
 							</Anchors>
 							<Layers>
 								<Layer level="ARTWORK">
-							  <FontString name="$parentNodeDescTitle" inherits="GameFontNormalLeft" justifyH="left" text="Description">
-									<Size x="150" y="12"/>
-									<Anchors>
-									  <Anchor point="TOPLEFT" x="0" y="18"/> 
-									</Anchors>
-								</FontString>
+									<FontString name="$parentNodeDescTitle" inherits="GameFontNormalLeft" justifyH="left" text="">
+										<Size x="150" y="12"/>
+										<Anchors>
+											<Anchor point="TOPLEFT" x="0" y="18"/>
+										</Anchors>
+										<Scripts>
+											<OnLoad>
+												self:SetText(L["Description"])
+											</OnLoad>
+										</Scripts>
+									</FontString>
 							  </Layer>
 							</Layers>
 							<KeyValues>
 								<KeyValue key="maxLetters" value="5000"/>
-								<KeyValue key="instructions" value="A description of this node."/>
+								<KeyValue key="instructions" value= "A description of this node."/>	
 								<KeyValue key="hideCharCount" value="true" type="boolean"/>
 							</KeyValues>
 							<Scripts>
 								<OnLoad>
+									self.instructions = L["A description of this node."]
 									InputScrollFrame_OnLoad(self);
 									--self.EditBox:SetScript("OnEditFocusLost", DiceMaster4.AffixEditor_SaveDescription)
 								</OnLoad>
@@ -1642,16 +1730,16 @@
 							</Anchors>
 							<Scripts>
 								<OnLoad>
-									_G[self:GetName().."Text"]:SetText("|cFFFFD100Hidden from Raid")
+									_G[self:GetName().."Text"]:SetText("|cFFFFD100" .. L["Hidden from Raid"])
 									self.tooltip = "Toggles whether the rest of your group can see this node on the map."
 								</OnLoad>
 								<OnUpdate>
 									if not DiceMasterMapNodes.selected then
 										self:Disable()
-										_G[self:GetName().."Text"]:SetText("|cFF707070Hidden from Raid")
+										_G[self:GetName().."Text"]:SetText("|cFF707070" .. L["Hidden from Raid"])
 									else
 										self:Enable()
-										_G[self:GetName().."Text"]:SetText("|cFFFFD100Hidden from Raid")
+										_G[self:GetName().."Text"]:SetText("|cFFFFD100" .. L["Hidden from Raid"])
 									end
 								</OnUpdate>
 							</Scripts>
@@ -1670,12 +1758,13 @@
 					</Scripts>
 				</Button>
 				
-				<Button name="MapNodesColumnHeader2" inherits="UIPanelButtonTemplate" text="Title">
+				<Button name="MapNodesColumnHeader2" inherits="UIPanelButtonTemplate" text="">
 					<Anchors>
 						<Anchor point="LEFT" relativeTo="MapNodesColumnHeader1" relativePoint="RIGHT" x="-2" y="0"/>
 					</Anchors>
 					<Scripts>
 						<OnLoad>
+							self:SetText(L["Title"])
 							self:SetWidth(80);
 							self.sortKey = "title";
 							self.reversed = false;
@@ -1688,12 +1777,13 @@
 					</Scripts>
 				</Button>
 				
-				<Button name="MapNodesColumnHeader3" inherits="UIPanelButtonTemplate" text="Zone">
+				<Button name="MapNodesColumnHeader3" inherits="UIPanelButtonTemplate" text="">
 					<Anchors>
 						<Anchor point="LEFT" relativeTo="MapNodesColumnHeader2" relativePoint="RIGHT" x="-2" y="0"/>
 					</Anchors>
 					<Scripts>
 						<OnLoad>
+							self:SetText(L["Zone"])
 							self:SetWidth(116);
 							self.sortKey = "zone";
 							self.reversed = false;
@@ -1712,6 +1802,7 @@
 					</Anchors>
 					<Scripts>
 						<OnLoad>
+							self:SetText(L["View"])
 							self:SetWidth(80);
 						</OnLoad>
 					</Scripts>
@@ -1753,12 +1844,15 @@
 					</Layers>
 				</ScrollFrame>
 				
-				<Button name="$parentDeleteButton" inherits="UIPanelButtonTemplate" text="Borrar">
+				<Button name="$parentDeleteButton" inherits="UIPanelButtonTemplate">
 					<Size x="85" y="22"/>
 					<Anchors>
 						<Anchor point="BOTTOMLEFT" x="6" y="4"/>
 					</Anchors>
 					<Scripts>
+						<OnLoad>
+							self:SetText(L["Delete"])
+						</OnLoad>
 						<OnUpdate>
 							if not DiceMasterMapNodes.selected then
 								self:Disable()
@@ -1772,12 +1866,15 @@
 					</Scripts>
 				</Button>
 				
-				<Button name="$parentSaveButton" inherits="UIPanelButtonTemplate" text="Save">
+				<Button name="$parentSaveButton" inherits="UIPanelButtonTemplate">
 					<Size x="85" y="22"/>
 					<Anchors>
 						<Anchor point="BOTTOMRIGHT" x="-6" y="4"/>
 					</Anchors>
 					<Scripts>
+						<OnLoad>
+							self:SetText(L["Save"])
+						</OnLoad>
 						<OnUpdate>
 							if not DiceMasterMapNodes.selected then
 								self:Disable()
@@ -1791,12 +1888,15 @@
 					</Scripts>
 				</Button>
 				
-				<Button name="$parentNewButton" inherits="UIPanelButtonTemplate" text="New">
+				<Button name="$parentNewButton" inherits="UIPanelButtonTemplate">
 					<Size x="85" y="22"/>
 					<Anchors>
 						<Anchor point="RIGHT" relativeTo="$parentSaveButton" relativePoint="LEFT" x="0" y="0"/>
 					</Anchors>
 					<Scripts>
+						<OnLoad>
+							self:SetText(L["New"])
+						</OnLoad>
 						<OnUpdate>
 						</OnUpdate>
 						<OnClick>
@@ -1812,11 +1912,14 @@
 			</Scripts>
 		</Frame>
 		
-		<Button name="$parentTab1" parentKey="Tab1" useParentLevel="true" inherits="PanelTabButtonTemplate" id="1" text="Rolls">
+		<Button name="$parentTab1" parentKey="Tab1" useParentLevel="true" inherits="PanelTabButtonTemplate" id="1">
 			<Anchors>
 				<Anchor point="TOPLEFT" relativePoint="BOTTOMLEFT" y="2"/>
 			</Anchors>
 			<Scripts>
+			        <OnLoad>
+						self:SetText(L["Rolls"])
+					</OnLoad>
 				<OnClick>
 					PanelTemplates_SetTab(DiceMasterRollFrame, 1);
                     DiceMasterRollTracker:Show();
@@ -1829,54 +1932,61 @@
 			</Scripts>
 		</Button>
 		
-		<Button name="$parentTab2" parentKey="Tab2" useParentLevel="true" inherits="PanelTabButtonTemplate" id="2" text="Notes">
-			<Anchors>
-				<Anchor point="LEFT" relativeKey="$parent.Tab1" relativePoint="RIGHT" x="-16"/>
-			</Anchors>
-			<Scripts>
-				<OnClick>
-					PanelTemplates_SetTab(DiceMasterRollFrame, 2);
-                    DiceMasterRollTracker:Hide();
-                    DiceMasterDMNotes:Show();
-					DiceMasterDMRoster:Hide();
-					DiceMasterMapNodes:Hide();
-					PlaySound(841)
-				</OnClick>
-			</Scripts>
-		</Button>
-		
-		<Button name="$parentTab3" parentKey="Tab3" useParentLevel="true" inherits="PanelTabButtonTemplate" id="3" text="Roster">
-			<Anchors>
-				<Anchor point="LEFT" relativeKey="$parent.Tab2" relativePoint="RIGHT" x="-16"/>
-			</Anchors>
-			<Scripts>
-				<OnClick>
-					PanelTemplates_SetTab(DiceMasterRollFrame, 3);
-                    DiceMasterRollTracker:Hide();
-                    DiceMasterDMNotes:Hide();
-					DiceMasterDMRoster:Show();
-					DiceMasterMapNodes:Hide();
-					PlaySound(841)
-				</OnClick>
-			</Scripts>
-		</Button>
-		
-		<Button name="$parentTab4" parentKey="Tab4" useParentLevel="true" inherits="PanelTabButtonTemplate" id="4" text="Map Nodes">
-			<Anchors>
-				<Anchor point="LEFT" relativeKey="$parent.Tab3" relativePoint="RIGHT" x="-16"/>
-			</Anchors>
-			<Scripts>
-				<OnClick>
-					PanelTemplates_SetTab(DiceMasterRollFrame, 4);
-                    DiceMasterRollTracker:Hide();
-                    DiceMasterDMNotes:Hide();
-					DiceMasterDMRoster:Hide();
-					DiceMasterMapNodes:Show();
-					DiceMaster4.DiceMasterMapNodes_Update();
-					PlaySound(841)
-				</OnClick>
-			</Scripts>
-		</Button>
+			<Button name="$parentTab2" parentKey="Tab2" useParentLevel="true" inherits="PanelTabButtonTemplate" id="2">
+				<Anchors>
+					<Anchor point="LEFT" relativeKey="$parent.Tab1" relativePoint="RIGHT" x="-16"/>
+				</Anchors>
+				<Scripts>
+					<OnLoad>
+						self:SetText(L["Notes"])
+					</OnLoad>
+					<OnClick>
+						PanelTemplates_SetTab(DiceMasterRollFrame, 2);
+						DiceMasterRollTracker:Hide();
+						DiceMasterDMNotes:Show();
+						DiceMasterDMRoster:Hide();
+						DiceMasterMapNodes:Hide();
+						PlaySound(841)
+					</OnClick>
+				</Scripts>
+			</Button>
+			<Button name="$parentTab3" parentKey="Tab3" useParentLevel="true" inherits="PanelTabButtonTemplate" id="3">
+				<Anchors>
+					<Anchor point="LEFT" relativeKey="$parent.Tab2" relativePoint="RIGHT" x="-16"/>
+				</Anchors>
+				<Scripts>
+					<OnLoad>
+						self:SetText(L["Roster"])
+					</OnLoad>
+					<OnClick>
+						PanelTemplates_SetTab(DiceMasterRollFrame, 3);
+						DiceMasterRollTracker:Hide();
+						DiceMasterDMNotes:Hide();
+						DiceMasterDMRoster:Show();
+						DiceMasterMapNodes:Hide();
+						PlaySound(841)
+					</OnClick>
+				</Scripts>
+			</Button>
+			<Button name="$parentTab4" parentKey="Tab4" useParentLevel="true" inherits="PanelTabButtonTemplate" id="4">
+				<Anchors>
+					<Anchor point="LEFT" relativeKey="$parent.Tab3" relativePoint="RIGHT" x="-16"/>
+				</Anchors>
+				<Scripts>
+					<OnLoad>
+						self:SetText(L["Map Nodes"])
+					</OnLoad>
+					<OnClick>
+						PanelTemplates_SetTab(DiceMasterRollFrame, 4);
+						DiceMasterRollTracker:Hide();
+						DiceMasterDMNotes:Hide();
+						DiceMasterDMRoster:Hide();
+						DiceMasterMapNodes:Show();
+						DiceMaster4.DiceMasterMapNodes_Update();
+						PlaySound(841)
+					</OnClick>
+				</Scripts>
+			</Button>
 	
 		<Frame parentKey="DetailFrame" frameLevel="100" inherits="DiceMasterRollTrackerDetailFrameTemplate" hidden="true">
 				<Anchors>

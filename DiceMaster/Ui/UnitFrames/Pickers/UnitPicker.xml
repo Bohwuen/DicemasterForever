@@ -110,7 +110,7 @@
 			</Scripts>
 		</Button>
 		
-		<Button name="$parentResetButton" inherits="UIPanelButtonTemplate" text="Clear">
+		<Button name="$parentResetButton" inherits="UIPanelButtonTemplate" text="">
 			<Size x="70" y="24"/>
 			<Anchors>
 				<Anchor point="TOPLEFT" relativeTo="$parentDeleteButton" relativePoint="TOPRIGHT" x="2" y="0"/> 
@@ -120,6 +120,7 @@
 					DiceMaster4.UnitPicker_ResetEffect()
 				</OnClick>
 				<OnLoad>
+					self:SetText(L["Clear"])
 					DiceMaster4.SetupTooltip( self, nil,  "|cFFFFD100Click to remove the spell effect from this unit.")
 				</OnLoad>
 			</Scripts>
