@@ -96,7 +96,7 @@ local TOOLTIP_DESC_SUBS = {
 }
 
 StaticPopupDialogs["DICEMASTER4_SETHEALTHVALUE"] = {
-  text = "Set Health value:",
+  text = L["Set Health value:"],
   button1 = "ACCEPT",
   button2 = "CANCEL",
   OnShow = function (self, data)

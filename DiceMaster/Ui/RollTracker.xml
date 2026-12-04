@@ -206,7 +206,7 @@
 					<OnEnter>
 						GameTooltip:SetOwner(self, "ANCHOR_RIGHT", -54, 0);
 						GameTooltip:SetText("Salud", 1, 1, 1);
-						GameTooltip:AddLine("Representa la salud de este personaje.", nil, nil, nil, true);
+						GameTooltip:AddLine(L["Represents the health of this character."], nil, nil, nil, true);
 						GameTooltip:Show();
 					</OnEnter>
 					<OnLeave>
@@ -710,7 +710,7 @@
 					<OnEnter>
 						GameTooltip:SetOwner(self, "ANCHOR_RIGHT", -54, 0);
 						GameTooltip:SetText("Salud", 1, 1, 1);
-						GameTooltip:AddLine("Representa la salud de este personaje.", nil, nil, nil, true);
+						GameTooltip:AddLine(L["Represents the health of this character."], nil, nil, nil, true);
 						GameTooltip:Show();
 					</OnEnter>
 					<OnLeave>

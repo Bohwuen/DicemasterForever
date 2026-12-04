@@ -866,8 +866,25 @@ L["Click to select an icon for this skill."] = "Click to select an icon for this
 L["Estatus"] = "Status"
 L["Conjuros"] = "Spells"
 
+--Inspect.lua
 
--- Exponer la tabla L para que el XML y otros archivos la puedan usar
-if DiceMaster4 then
-    DiceMaster4.L = L
-end
+L["Set Health value:"] = "Set Health value:"
+L["Set maximum Health value:"] = "Set maximum Health value:"
+L["Set Mana value:"] = "Set Mana value:"
+L["Set maximum Mana value:"] = "Set maximum Mana value:"
+L["%s is requesting to use the following item:"] = "%s is requesting to use the following item:"
+L["Represents the %s of the character."] = "Represents the %s of the character."
+L["Represents the %s of the character.|n|cFF707070<Left/Right Click to Add/Remove>|n<Shift+ Left Click to set Max>|n<Ctrl+Left Click to set value>|r"] = "Represents the %s of the character.|n|cFF707070<Left/Right Click to Add/Remove>|n<Shift+ Left Click to set Max>|n<Ctrl+Left Click to set value>|r"
+L["Represents the health of this character."] = "Represents the health of this character."
+L["Represents the health of this character.|n|cFF707070<Left/Right Click to Add/Remove>|n<Shift+ Left Click to set Max>|n<Ctrl+Left Click to set value>|n<Alt+Left/Right Click to Add/Remove shield>"] = "Represents the health of this character.|n|cFF707070<Left/Right Click to Add/Remove>|n<Shift+ Left Click to set Max>|n<Ctrl+Left Click to set value>|n<Alt+Left/Right Click to Add/Remove shield>"
+L["Your DiceMaster is out of date and may be incompatible with other users. Please update at your earliest convenience."] = "Your DiceMaster is out of date and may be incompatible with other users. Please update at your earliest convenience."
+L["%s has healed you for |cFFFFFFFF%d|r|TInterface/AddOns/DiceMaster/Texture/health-heart:12|t!"] = "%s has healed you for |cFFFFFFFF%d|r|TInterface/AddOns/DiceMaster/Texture/health-heart:12|t!"
+L["You have lost |cFFFFFFFF%d|r|TInterface/AddOns/DiceMaster/Texture/health-heart:12|t!"] = "You have lost |cFFFFFFFF%d|r|TInterface/AddOns/DiceMaster/Texture/health-heart:12|t!"
+L["%s has granted you |cFFFFFFFF%d|r|TInterface/AddOns/DiceMaster/Texture/armour-icon:12|t!"] = "%s has granted you |cFFFFFFFF%d|r|TInterface/AddOns/DiceMaster/Texture/armour-icon:12|t!"
+L["You have lost |cFFFFFFFF%d|r|TInterface/AddOns/DiceMaster/Texture/armour-icon:12|t!"] = "You have lost |cFFFFFFFF%d|r|TInterface/AddOns/DiceMaster/Texture/armour-icon:12|t!"
+L["Experience gained: %d."] = "Experience gained: %d."
+L["Congratulations, you have reached level %d!"] = "Congratulations, you have reached level %d!"
+L["Your level has been reset to 1."] = "Your level has been reset to 1."
+L["%s has revoked their approval of %s."] = "%s has revoked their approval of %s."
+L["%s has approved %s. You need the approval of one more officer to use this trait during guild events."] = "%s has approved %s. You need the approval of one more officer to use this trait during guild events."
+L["%s has approved %s. You may now use this trait during guild events."] = "%s has approved %s. You may now use this trait during guild events."

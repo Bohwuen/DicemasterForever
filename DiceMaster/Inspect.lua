@@ -140,7 +140,7 @@ setmetatable( Me.inspectData, {
 --
 
 StaticPopupDialogs["DICEMASTER4_SETTARGETHEALTHVALUE"] = {
-  text = "Set Health value:",
+  text = L["Set Health value:"],
   button1 = "ACCEPT",
   button2 = "CANCEL",
   OnShow = function (self, data)
@@ -169,7 +169,7 @@ StaticPopupDialogs["DICEMASTER4_SETTARGETHEALTHVALUE"] = {
 }
 
 StaticPopupDialogs["DICEMASTER4_SETTARGETHEALTHMAX"] = {
-  text = "Set maximum Health value:",
+  text = L["Set maximum Health value:"],
   button1 = "ACCEPT",
   button2 = "CANCEL",
   OnShow = function (self, data)
@@ -202,7 +202,7 @@ StaticPopupDialogs["DICEMASTER4_SETTARGETHEALTHMAX"] = {
 }
 
 StaticPopupDialogs["DICEMASTER4_SETTARGETMANAVALUE"] = {
-  text = "Set Health value:",
+  text = L["Set Mana value:"],
   button1 = "ACCEPT",
   button2 = "CANCEL",
   OnShow = function (self, data)
@@ -230,7 +230,7 @@ StaticPopupDialogs["DICEMASTER4_SETTARGETMANAVALUE"] = {
 }
 
 StaticPopupDialogs["DICEMASTER4_SETTARGETMANAMAX"] = {
-  text = "Set maximum Mana value:",
+  text = L["Set maximum Mana value:"],
   button1 = "ACCEPT",
   button2 = "CANCEL",
   OnShow = function (self, data)
@@ -262,7 +262,7 @@ StaticPopupDialogs["DICEMASTER4_SETTARGETMANAMAX"] = {
 }
 
 StaticPopupDialogs["DICEMASTER4_CUSTOMITEMUSEREQUEST"] = {
-  text = "%s is requesting to use the following item:",
+  text = L["%s is requesting to use the following item:"],
   button1 = "Approve",
   button2 = "Deny",
   OnAccept = function ( self, data )
@@ -527,18 +527,18 @@ function Me.Inspect_Refresh( status, trait )
 				statusBarTexture:SetAtlas( "UI-HUD-UnitFrame-Player-PortraitOff-Bar-" .. store.manaType );
 				DiceMasterInspectFrame.mana:Show();
 				if Me.IsLeader( true ) then
-					DiceMaster4.SetupTooltip( DiceMasterInspectFrame.mana, nil, manaType, nil, nil, nil, nil, "Representa el  " .. manaType .. " del personaje.|n|cFF707070<Click Izquierdo/Derecho para Añadir /Eliminar>|n<Shift+ Click Izquierdo para fijar Máximo>|n<Ctrl+Click izquierdo para fijar valor>|r" )
+					DiceMaster4.SetupTooltip( DiceMasterInspectFrame.mana, nil, manaType, nil, nil, nil, nil, L["Represents the %s of the character.|n|cFF707070<Left/Right Click to Add/Remove>|n<Shift+ Left Click to set Max>|n<Ctrl+Left Click to set value>|r"]:format(manaType) )
 				else
-					DiceMaster4.SetupTooltip( DiceMasterInspectFrame.mana, nil, manaType, nil, nil, nil, nil, "Representa el  " .. manaType .. " del personaje." )
+					DiceMaster4.SetupTooltip( DiceMasterInspectFrame.mana, nil, manaType, nil, nil, nil, nil, L["Represents the %s of the character."]:format(manaType) )
 				end
 			end
 		end
 		
 		if Me.IsLeader( true ) then
 			DiceMaster4.SetupTooltip( DiceMasterInspectFrame.health, nil, "Salud", nil, nil, nil, nil, 
-              "Representa la salud de este personaje.|n|cFF707070<Click Izquierdo/Derecho para Añadir /Eliminar>|n<Shift+ Click Izquierdo para fijar Máximo>|n<Ctrl+Click izquierdo para fijar valor>|n<Alt+Click Izquierdo/Derecho para Añadir /Eliminar escudo>" )
+              L["Represents the health of this character.|n|cFF707070<Left/Right Click to Add/Remove>|n<Shift+ Left Click to set Max>|n<Ctrl+Left Click to set value>|n<Alt+Left/Right Click to Add/Remove shield>"] )
         else
-			DiceMaster4.SetupTooltip( DiceMasterInspectFrame.health, nil, "Salud", nil, nil, nil, nil, "Representa la salud de este personaje." )
+			DiceMaster4.SetupTooltip( DiceMasterInspectFrame.health, nil, "Salud", nil, nil, nil, nil, L["Represents the health of this character."] )
 		end
 		
 	end
@@ -1297,7 +1297,7 @@ function Me.Inspect_OnTraitApprove( data, dist, sender )
 			if trait.officers[i] == sender then
 				trait.approved = trait.approved - 1
 				tremove(trait.officers, i)
-				Me.PrintMessage(sender.." has revoked their approval of |T"..trait.icon..":16|t |cff71d5ff|HDiceMaster4:"..UnitName("player")..":"..data.i.."|h["..trait.name.."]|h|r.")
+				Me.PrintMessage(L["%s has revoked their approval of %s."]:format(sender, "|T"..trait.icon..":16|t |cff71d5ff|HDiceMaster4:"..UnitName("player")..":"..data.i.."|h["..trait.name.."]|h|r"))
 				Me.Inspect_SendTrait( data.i, "WHISPER", sender )
 				return
 			end
@@ -1308,11 +1308,11 @@ function Me.Inspect_OnTraitApprove( data, dist, sender )
 		trait.approved = 1
 		trait.officers = {}
 		trait.officers[1] = sender
-		Me.PrintMessage(sender.." has approved |T"..trait.icon..":16|t |cff71d5ff|HDiceMaster4:"..UnitName("player")..":"..data.i.."|h["..trait.name.."]|h|r! You need the approval of one more officer to use this trait during guild events.")
+		Me.PrintMessage(L["%s has approved %s. You need the approval of one more officer to use this trait during guild events."]:format(sender, "|T"..trait.icon..":16|t |cff71d5ff|HDiceMaster4:"..UnitName("player")..":"..data.i.."|h["..trait.name.."]|h|r"))
 	elseif trait.approved == 1 then
 		trait.approved = 2
 		tinsert( trait.officers, sender )
-		Me.PrintMessage(sender.." has approved |T"..trait.icon..":16|t |cff71d5ff|HDiceMaster4:"..UnitName("player")..":"..data.i.."|h["..trait.name.."]|h|r! You may now use this trait during guild events.")
+		Me.PrintMessage(L["%s has approved %s. You may now use this trait during guild events."]:format(sender, "|T"..trait.icon..":16|t |cff71d5ff|HDiceMaster4:"..UnitName("player")..":"..data.i.."|h["..trait.name.."]|h|r"))
 	end
 	Me.Inspect_SendTrait( data.i, "WHISPER", sender )
 end
@@ -1510,7 +1510,7 @@ function Me.Inspect_OnStatusMessage( data, dist, sender )
 	-- Version check
 	if data.vs and versionCheck and data.vs > Me.version then
 		versionCheck = false;
-		Me.PrintMessage("|TInterface/AddOns/DiceMaster/Texture/logo:12|t Your DiceMaster is out of date and may be incompatible with other users. Please update at your earliest convenience.", "SYSTEM")
+		Me.PrintMessage("|TInterface/AddOns/DiceMaster/Texture/logo:12|t " .. L["Your DiceMaster is out of date and may be incompatible with other users. Please update at your earliest convenience."], "SYSTEM")
 	end
 	
 	-- Guardamos los buffs
@@ -1625,7 +1625,7 @@ function Me.Inspect_OnExperience( data, dist, sender )
 	
 	if data.v then
 		Profile.experience = Profile.experience + data.v
-		Me.PrintMessage("|TInterface/AddOns/DiceMaster/Texture/logo:12|t Experience gained: " .. ( data.v ) .. ".", "RAID")
+		Me.PrintMessage("|TInterface/AddOns/DiceMaster/Texture/logo:12|t " .. L["Experience gained: %d."]:format(data.v), "RAID")
 		
 		if Profile.experience >= 100 then
 			local levelsGained = math.floor( Profile.experience / 100 );
@@ -1633,18 +1633,18 @@ function Me.Inspect_OnExperience( data, dist, sender )
 			Profile.experience = remainder;
 			Profile.level = Profile.level + levelsGained;
 			PlaySound(124)
-			Me.PrintMessage("|TInterface/AddOns/DiceMaster/Texture/logo:12|t Congratulations, you have reached level " .. ( Profile.level ) .. "!", "RAID")
+			Me.PrintMessage("|TInterface/AddOns/DiceMaster/Texture/logo:12|t " .. L["Congratulations, you have reached level %d!"]:format(Profile.level), "RAID")
 		end
 	elseif data.l then
 		-- >>> PORT 5.2.1 — sumar la cantidad de niveles especificada, no solo 1
 		local levelsToAdd = tonumber(data.l) or 1
 		Profile.level = Profile.level + levelsToAdd
 		PlaySound(124)
-		Me.PrintMessage("|TInterface/AddOns/DiceMaster/Texture/logo:12|t Congratulations, you have reached level " .. ( Profile.level ) .. "!", "RAID")
+		Me.PrintMessage("|TInterface/AddOns/DiceMaster/Texture/logo:12|t " .. L["Congratulations, you have reached level %d!"]:format(Profile.level), "RAID")
 	elseif data.r then	
 		Profile.level = 1;
 		Profile.experience = 0;
-		Me.PrintMessage("|TInterface/AddOns/DiceMaster/Texture/logo:12|t Your level has been reset to 1.", "RAID")
+		Me.PrintMessage("|TInterface/AddOns/DiceMaster/Texture/logo:12|t " .. L["Your level has been reset to 1."], "RAID")
 	end
 	
 	Me.BumpSerial( Me.db.char, "statusSerial" )
@@ -1723,20 +1723,20 @@ function Me.Inspect_OnSetHPMessage( data, dist, sender )
 	C_Timer.After( 3, function() 
 		if type(next(healAmount)) ~= "nil"  then
 			for k, v in pairs( healAmount ) do
-				Me.PrintMessage( k .. " te ha curado por |cFFFFFFFF" .. v .. "|r|TInterface/AddOns/DiceMaster/Texture/health-heart:12|t!", "RAID" )
+				Me.PrintMessage( L["%s has healed you for |cFFFFFFFF%d|r|TInterface/AddOns/DiceMaster/Texture/health-heart:12|t!"]:format(k, v), "RAID" )
 			end
 			Me.SecretEditor_OnEvent( "PLAYER_HEALED" )
 		end
 		if damageAmount > 0 then
-			Me.PrintMessage( "Has perdido |cFFFFFFFF" .. damageAmount .. "|r|TInterface/AddOns/DiceMaster/Texture/health-heart:12|t!", "RAID" )
+			Me.PrintMessage( L["You have lost |cFFFFFFFF%d|r|TInterface/AddOns/DiceMaster/Texture/health-heart:12|t!"]:format(damageAmount), "RAID" )
 		end
 		if type(next(armourGained)) ~= "nil"  then
 			for k, v in pairs( armourGained ) do
-				Me.PrintMessage( k .. " te ha otorgado |cFFFFFFFF" .. v .. "|r|TInterface/AddOns/DiceMaster/Texture/armour-icon:12|t!", "RAID" )
+				Me.PrintMessage( L["%s has granted you |cFFFFFFFF%d|r|TInterface/AddOns/DiceMaster/Texture/armour-icon:12|t!"]:format(k, v), "RAID" )
 			end
 		end
 		if armourLost > 0 then
-			Me.PrintMessage( "Has perdido |cFFFFFFFF" .. armourLost .. "|r|TInterface/AddOns/DiceMaster/Texture/armour-icon:12|t!", "RAID" )
+			Me.PrintMessage( L["You have lost |cFFFFFFFF%d|r|TInterface/AddOns/DiceMaster/Texture/armour-icon:12|t!"]:format(armourLost), "RAID" )
 		end
 		healthAnimationPlaying = false
 		healAmount = {};

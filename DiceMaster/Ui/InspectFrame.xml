@@ -132,7 +132,7 @@
 			self.textLockable = 1;
 			self.lockColor = true;
 			
-            DiceMaster4.SetupTooltip( self, nil, "Salud", nil, nil, nil, nil, "Representa la salud de este personaje." )
+            DiceMaster4.SetupTooltip( self, nil, "Salud", nil, nil, nil, nil, L["Represents the health of this character."] )
           </OnLoad>
 		  <OnMouseDown>
 			if self.timer then

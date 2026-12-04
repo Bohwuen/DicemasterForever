@@ -633,7 +633,7 @@ end
 --
 
 StaticPopupDialogs["DICEMASTER4_SETUNITHEALTHVALUE"] = {
-  text = "Set Health value:",
+  text = L["Set Health value:"],
   button1 = "Accept",
   button2 = "Cancel",
   OnShow = function (self, data)
@@ -687,7 +687,7 @@ StaticPopupDialogs["DICEMASTER4_SETUNITHEALTHVALUE"] = {
 }
 
 StaticPopupDialogs["DICEMASTER4_SETUNITHEALTHMAX"] = {
-  text = "Set maximum Health value:",
+  text = L["Set maximum Health value:"],
   button1 = "Accept",
   button2 = "Cancel",
   OnShow = function (self, data)
