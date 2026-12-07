@@ -9,6 +9,7 @@
 local Me      = DiceMaster4
 local Profile = Me.Profile
 
+
 Me.editing_trait = 1
 Me.statType = nil
 
@@ -3189,3 +3190,59 @@ function Me.TraitEditor_Open()
 	Me.editor:Show()
 end
  
+function Me.TraitEditor_ShowTab( tabName )
+    -- 1. Ocultar TODOS los marcos posibles
+    DiceMasterTraitsFrame:Hide()
+    DiceMasterSkillFrame:Hide()
+    DiceMasterPetFrame:Hide()
+    DiceMasterTraitEditorInventoryFrame:Hide()
+    DiceMasterTraitEditorShopFrame:Hide()
+    DiceMasterTraitEditorBankFrame:Hide()
+    DiceMasterStatsFrame:Hide()
+    DiceMasterSpellbookFrame:Hide()
+    
+    -- 2. Ocultar el fondo del TraitEditor, la barra de formato y los botones de rasgos
+    DiceMaster4.editor.Inset:Hide()
+    DiceMaster4.editor.Bg:Hide()
+    if DiceMasterTraitEditorFormatBar then DiceMasterTraitEditorFormatBar:Hide() end
+    DiceMasterTraitEditor.NoSkillsWarning:Hide()
+    for i = 1, 5 do
+        DiceMaster4.editor.trait_buttons[i]:Hide()
+    end
+
+    -- 3. Mostrar el marco seleccionado
+    if tabName == "Stats" then
+        DiceMasterStatsFrame:Show()
+        DiceMasterTraitEditorTitleText:SetText(L["Estatus"])
+        DiceMasterTraitEditor.PortraitContainer.portrait:SetTexture("Interface/Icons/achievement_character_human_male")
+        Me.StatsFrame_Update() -- <--- AÑADIR ESTA LÍNEA
+    elseif tabName == "Spellbook" then
+        DiceMasterSpellbookFrame:Show()
+        DiceMasterTraitEditorTitleText:SetText(L["Conjuros"])
+        DiceMasterTraitEditor.PortraitContainer.portrait:SetTexture("Interface/Icons/inv_misc_book_07")
+        Me.Spellbook_Update()
+    elseif tabName == "Traits" then
+        DiceMasterTraitsFrame:Show()
+        DiceMasterTraitEditorTitleText:SetText(L["Traits"])
+        DiceMaster4.editor.Inset:Show()
+        DiceMaster4.editor.Bg:Show()
+        if DiceMasterTraitEditorFormatBar then DiceMasterTraitEditorFormatBar:Show() end
+        DiceMasterTraitEditor.PortraitContainer.portrait:SetTexture("Interface/AddOns/DiceMaster/Texture/TraitFrameIcon")
+        for i = 1, 5 do
+            DiceMaster4.editor.trait_buttons[i]:Show()
+        end
+    elseif tabName == "Skills" then
+        DiceMasterSkillFrame:Show()
+        DiceMasterTraitEditorTitleText:SetText(L["Skills"])
+        DiceMasterTraitEditor.PortraitContainer.portrait:SetTexture("Interface/Icons/inv_misc_book_06")
+    elseif tabName == "Pet" then
+        DiceMasterPetFrame:Show()
+        DiceMasterTraitEditorTitleText:SetText(L["Pet"])
+        DiceMasterTraitEditor.PortraitContainer.portrait:SetTexture("Interface/Icons/Ability_Hunter_BeastCall")
+    end
+end
+
+
+
+
+

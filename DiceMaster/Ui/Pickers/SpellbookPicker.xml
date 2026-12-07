@@ -1,0 +1,117 @@
+
+<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/ ..\..\FrameXML\UI.xsd">
+
+    <!-- Botón individual de hechizo -->
+    <Button name="DiceMasterSpellbookPickerButton" virtual="true">
+        <Size x="32" y="32"/>
+        <HighlightTexture file="Interface/BUTTONS/ButtonHilight-Square" alphaMode="ADD"/>
+        <Scripts>
+            <OnClick>
+                DiceMaster4.SpellbookPicker_ToggleSelection(self)
+            </OnClick>
+            <OnEnter>
+                DiceMaster4.SpellbookPicker_ShowTooltip(self)
+            </OnEnter>
+            <OnLeave>
+                GameTooltip:Hide()
+            </OnLeave>
+        </Scripts>
+    </Button>
+
+    <!-- Selector de hechizos guardados -->
+    <Frame name="DiceMasterSpellbookPicker" parent="UIParent" hidden="true" inherits="ButtonFrameTemplate" frameStrata="DIALOG" enableMouse="true" movable="true" resizable="false" toplevel="true">
+
+        <Size x="300" y="390"/>
+        <Anchors>
+            <Anchor point="CENTER"/>
+        </Anchors>
+
+        <Scripts>
+            <OnLoad>
+                self.PortraitContainer.portrait:SetTexture("Interface/AddOns/DiceMaster/Texture/logo")
+                self.TitleContainer.TitleText:SetText("Añadir hechizos")
+
+                self:SetClampedToScreen(true)
+                self:RegisterForDrag("LeftButton")
+                self:SetScript("OnDragStart", self.StartMoving)
+                self:SetScript("OnDragStop", self.StopMovingOrSizing)
+
+                -- Crear cuadrícula de botones
+                self.icons = {}
+
+                for y = 0, 5 do
+                    for x = 0, 6 do
+                        local btn = CreateFrame("Button", nil, self.selectorFrame, "DiceMasterSpellbookPickerButton")
+                        btn:SetPoint("TOPLEFT", "DiceMasterSpellbookPickerInset", 32*x+5, -32*y-5)
+                        btn:SetSize(32, 32)
+
+                        table.insert(self.icons, btn)
+                        btn.pickerIndex = #self.icons
+                    end
+                end
+            </OnLoad>
+        </Scripts>
+
+        <Frames>
+
+            <!-- Zona de selección -->
+            <Frame parentKey="selectorFrame">
+                <Anchors>
+                    <Anchor point="TOPLEFT" x="5" y="-5"/>
+                    <Anchor point="BOTTOMRIGHT" x="-5" y="45"/>
+                </Anchors>
+
+                    <Frames>
+                        <Slider parentKey="scroller" inherits="UIPanelScrollBarTrimTemplate" minvalue="0" maxvalue="1" valuestep="1">
+                            <Anchors>
+                                <Anchor point="TOPRIGHT" relativeTo="DiceMasterSpellbookPickerInset" relativePoint="TOPRIGHT" x="2" y="-16"/>
+                                <Anchor point="BOTTOMRIGHT" relativeTo="DiceMasterSpellbookPickerInset" relativePoint="BOTTOMRIGHT" x="2" y="14"/>
+                            </Anchors>
+                            <Scripts>
+                                <OnLoad>
+                                    self:SetValueStep(1)
+                                </OnLoad>
+                                <OnValueChanged>
+                                    DiceMaster4.SpellbookPicker_ScrollChanged(value)
+                                </OnValueChanged>
+                            </Scripts>
+                        </Slider>
+                    </Frames>
+
+            </Frame>
+
+            <!-- Botón para añadir los hechizos seleccionados -->
+            <Button parentKey="addButton" inherits="UIPanelButtonTemplate">
+                <Size x="150" y="22"/>
+                <Anchors>
+                    <Anchor point="BOTTOMLEFT" x="10" y="12"/>
+                </Anchors>
+                <Scripts>
+                    <OnLoad>
+                        self:SetText("Añadir seleccionados")
+                    </OnLoad>
+                    <OnClick>
+                        DiceMaster4.SpellbookPicker_Confirm()
+                    </OnClick>
+                </Scripts>
+            </Button>
+
+            <!-- Botón para cancelar -->
+            <Button parentKey="cancelButton" inherits="UIPanelButtonTemplate">
+                <Size x="90" y="22"/>
+                <Anchors>
+                    <Anchor point="LEFT" relativeKey="$parent.addButton" relativePoint="RIGHT" x="5" y="0"/>
+                </Anchors>
+                <Scripts>
+                    <OnLoad>
+                        self:SetText("Cancelar")
+                    </OnLoad>
+                    <OnClick>
+                        DiceMaster4.SpellbookPicker_Close()
+                    </OnClick>
+                </Scripts>
+            </Button>
+
+        </Frames>
+    </Frame>
+</Ui>

@@ -60,6 +60,9 @@ function Me.IconPickerButton_OnClick( self )
 			Me.PetEditor_SelectIcon( GetIconPath(self) ) 
 		elseif DiceMasterIconPicker.parent == DiceMasterItemEditor then
 			Me.ItemEditor_SelectIcon( GetIconPath(self) )
+		elseif DiceMasterIconPicker.parent == DiceMasterSpellEditorIconButton then
+			DiceMaster4.Profile.spellIcon = GetIconPath(self)
+			DiceMasterSpellEditorIconButton.icon:SetTexture(DiceMaster4.Profile.spellIcon)
 		elseif DiceMasterIconPicker.parent == DiceMasterCurrencyEditor then
 			Me.CurrencyEditor_SelectIcon( GetIconPath(self) )
 		elseif DiceMasterIconPicker.parent == DiceMasterDMNotesDMNotes.EditBox then

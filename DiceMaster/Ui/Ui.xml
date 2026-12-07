@@ -146,9 +146,12 @@
   <Include file="Ui\Editors\RecipeEditor.xml"/>
   <Include file="Ui\Editors\LearnPetEditor.xml"/>
   <Include file="Ui\Editors\Book.xml"/>
+  <Include file="Ui\Editors\SpellEditor.xml"/>
+
   
   <!-- Pickers -->
   <Include file="Ui\Pickers\IconPicker.xml"/>
+  <Include file="Ui\Pickers\SpellbookPicker.xml"/>
   <Include file="Ui\Pickers\TexturePicker.xml"/>
   <Include file="Ui\Pickers\ColourPicker.xml"/>
   <Include file="Ui\Pickers\SoundPicker.xml"/>
@@ -179,5 +182,6 @@
   <Include file="Ui\ExamineFrame.xml"/>
   <!-- UnitFrames (módulo integrado) -->
   <Include file="Ui\UnitFrames\Ui.xml"/>
+
 </Ui>
  

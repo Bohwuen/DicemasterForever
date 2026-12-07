@@ -1,0 +1,225 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/ ..\..\FrameXML\UI.xsd">
+
+  <Frame name="DiceMasterSpellEditor" frameStrata="DIALOG" hidden="true" parent="UIParent" inherits="SimplePanelTemplate" toplevel="true">
+    <Size x="400" y="580"/>
+    <Anchors>
+      <Anchor point="LEFT" relativeTo="DiceMasterTraitEditor" relativePoint="RIGHT" x="0" y="0" />
+    </Anchors>
+
+    <Layers>
+      <Layer level="OVERLAY">
+        <Texture parentKey="header" file="Interface/AddOns/DiceMaster/Texture/dicemaster-header">
+          <TexCoords left="0" right="0.623" top="0" bottom="0.566" />
+          <Size x="160" y="72"/>
+          <Anchors>
+            <Anchor point="BOTTOM" relativePoint="TOP" x="0" y="-16" />
+          </Anchors>
+        </Texture>
+        <FontString parentKey="headerText" inherits="GameFontNormal" justifyH="center" text="Spell Editor">
+          <Anchors>
+            <Anchor point="TOP" x="0" y="-12"/>
+          </Anchors>
+        </FontString>
+      </Layer>
+    </Layers>
+
+    <Scripts>
+      <OnLoad>
+        if self.NineSlice then self.NineSlice:SetFrameLevel(1) end
+        self.Inset:SetPoint("BOTTOMRIGHT", -6, 26)
+      </OnLoad>
+      <OnShow>PlaySound(839)</OnShow>
+    </Scripts>
+
+    <Frames>
+      <!-- Icono -->
+      <DiceMasterTraitButton name="$parentIconButton" parentKey="IconButton">
+        <Size x="42" y="42"/>
+        <Anchors><Anchor point="TOPLEFT" x="12" y="-34"/></Anchors>
+        <Scripts>
+          <OnLoad>self:SetCustomTooltip("|cFFFFD100Click to select an icon for this spell.")</OnLoad>
+            <OnClick>
+                PlaySound(54132)
+                DiceMaster4.IconPicker_Open(self)
+            </OnClick>
+          <OnHide>
+            -- Cuando el editor se oculta (porque el picker se cerró), actualizamos la textura
+            self.icon:SetTexture( DiceMaster4.Profile.spellIcon or "Interface/Icons/inv_misc_questionmark" )
+          </OnHide>
+        </Scripts>
+      </DiceMasterTraitButton>
+
+      <!-- Nombre -->
+      <EditBox name="$parentName" parentKey="Name" font="GameFontNormalMed2" inherits="InputBoxTemplate">
+        <Size x="280" y="12"/>
+        <Anchors><Anchor point="TOPLEFT" relativeKey="$parent.IconButton" relativePoint="TOPRIGHT" x="8" y="-8"/></Anchors>
+        <Layers><Layer level="ARTWORK"><FontString inherits="GameFontNormalLeft" text="Name"><Anchors><Anchor point="TOPLEFT" x="0" y="20"/></Anchors></FontString></Layer></Layers>
+        <Scripts><OnLoad>self:SetAutoFocus(false) self:SetTextColor(1, 1, 1)</OnLoad><OnEscapePressed function="EditBox_ClearFocus"/><OnEnterPressed function="EditBox_ClearFocus"/></Scripts>
+      </EditBox>
+
+      <!-- Escuela -->
+      <EditBox name="$parentSchool" parentKey="School" font="GameFontNormalMed2" inherits="InputBoxTemplate">
+        <Size x="280" y="12"/>
+        <Anchors><Anchor point="TOPLEFT" relativeKey="$parent.IconButton" relativePoint="BOTTOMLEFT" x="4" y="-24"/></Anchors>
+        <Layers><Layer level="ARTWORK"><FontString inherits="GameFontNormalLeft" text="School"><Anchors><Anchor point="TOPLEFT" x="0" y="20"/></Anchors></FontString></Layer></Layers>
+        <Scripts><OnLoad>self:SetAutoFocus(false) self:SetTextColor(1, 1, 1)</OnLoad><OnEscapePressed function="EditBox_ClearFocus"/><OnEnterPressed function="EditBox_ClearFocus"/></Scripts>
+      </EditBox>
+
+      <!-- ================= SECCIÓN: LANZAMIENTO ================= -->
+      <Frame name="$parentCastSection" parentKey="CastSection">
+        <Size x="340" y="60"/>
+        <Anchors><Anchor point="TOPLEFT" relativeKey="$parent.School" relativePoint="BOTTOMLEFT" x="0" y="-24"/></Anchors>
+        <Frames>
+          <!-- Tiempo de Lanzamiento -->
+          <EditBox name="$parentCastTime" parentKey="CastTime" font="GameFontNormalMed2" inherits="InputBoxTemplate">
+            <Size x="60" y="12"/><Anchors><Anchor point="TOPLEFT" x="0" y="0"/></Anchors>
+            <Layers><Layer level="ARTWORK"><FontString inherits="GameFontNormalLeft" text="Cast Time (s)"><Anchors><Anchor point="TOPLEFT" x="0" y="20"/></Anchors></FontString></Layer></Layers>
+            <Scripts><OnLoad>self:SetAutoFocus(false) self:SetNumeric(true) self:SetTextColor(1, 1, 1)</OnLoad><OnEscapePressed function="EditBox_ClearFocus"/><OnEnterPressed function="EditBox_ClearFocus"/></Scripts>
+          </EditBox>
+          <!-- Rango -->
+          <EditBox name="$parentRange" parentKey="Range" font="GameFontNormalMed2" inherits="InputBoxTemplate">
+            <Size x="60" y="12"/><Anchors><Anchor point="LEFT" relativeKey="$parent.CastTime" relativePoint="RIGHT" x="20" y="0"/></Anchors>
+            <Layers><Layer level="ARTWORK"><FontString inherits="GameFontNormalLeft" text="Range (m)"><Anchors><Anchor point="TOPLEFT" x="0" y="20"/></Anchors></FontString></Layer></Layers>
+            <Scripts><OnLoad>self:SetAutoFocus(false) self:SetNumeric(true) self:SetTextColor(1, 1, 1)</OnLoad><OnEscapePressed function="EditBox_ClearFocus"/><OnEnterPressed function="EditBox_ClearFocus"/></Scripts>
+          </EditBox>
+          <!-- Cooldown -->
+          <EditBox name="$parentCooldown" parentKey="Cooldown" font="GameFontNormalMed2" inherits="InputBoxTemplate">
+            <Size x="60" y="12"/><Anchors><Anchor point="LEFT" relativeKey="$parent.Range" relativePoint="RIGHT" x="20" y="0"/></Anchors>
+            <Layers><Layer level="ARTWORK"><FontString inherits="GameFontNormalLeft" text="Cooldown (s)"><Anchors><Anchor point="TOPLEFT" x="0" y="20"/></Anchors></FontString></Layer></Layers>
+            <Scripts><OnLoad>self:SetAutoFocus(false) self:SetNumeric(true) self:SetTextColor(1, 1, 1)</OnLoad><OnEscapePressed function="EditBox_ClearFocus"/><OnEnterPressed function="EditBox_ClearFocus"/></Scripts>
+          </EditBox>
+          <!-- Coste de Maná -->
+          <EditBox name="$parentManaCost" parentKey="ManaCost" font="GameFontNormalMed2" inherits="InputBoxTemplate">
+            <Size x="60" y="12"/><Anchors><Anchor point="TOPLEFT" relativeKey="$parent.CastTime" relativePoint="BOTTOMLEFT" x="0" y="-25"/></Anchors>
+            <Layers><Layer level="ARTWORK"><FontString inherits="GameFontNormalLeft" text="Mana Cost"><Anchors><Anchor point="TOPLEFT" x="0" y="20"/></Anchors></FontString></Layer></Layers>
+            <Scripts><OnLoad>self:SetAutoFocus(false) self:SetNumeric(true) self:SetTextColor(1, 1, 1)</OnLoad><OnEscapePressed function="EditBox_ClearFocus"/><OnEnterPressed function="EditBox_ClearFocus"/></Scripts>
+          </EditBox>
+        </Frames>
+      </Frame>
+
+      <!-- ================= SECCIÓN: CARGAS (NUEVO) ================= -->
+      <Frame name="$parentChargeSection" parentKey="ChargeSection">
+        <Size x="340" y="40"/>
+        <Anchors><Anchor point="TOPLEFT" relativeKey="$parent.CastSection" relativePoint="BOTTOMLEFT" x="0" y="-10"/></Anchors>
+        <Frames>
+          <Button name="$parentChargeType" parentKey="ChargeType" enableMouse="true" inherits="UIDropDownMenuTemplate">
+            <Size x="250" y="22"/>
+            <Anchors><Anchor point="TOPLEFT" x="-15" y="0"/></Anchors>
+            <Layers><Layer level="ARTWORK"><FontString inherits="GameFontNormalLeft" text="Effect on Charges"><Anchors><Anchor point="TOPLEFT" x="0" y="20"/></Anchors></FontString></Layer></Layers>
+            <Scripts>
+              <OnLoad>UIDropDownMenu_SetWidth(self, 250, 5)</OnLoad>
+              <OnShow>UIDropDownMenu_Initialize( self, DiceMaster4.SpellEditor_ChargeType_OnLoad )</OnShow>
+            </Scripts>
+          </Button>
+        </Frames>
+      </Frame>
+
+      <!-- ================= SECCIÓN: DAÑO Y TIRADAS ================= -->
+      <Frame name="$parentRollSection" parentKey="RollSection">
+        <Size x="340" y="140"/> <!-- Aumentamos la altura de 100 a 140 -->
+        <Anchors><Anchor point="TOPLEFT" relativeKey="$parent.ChargeSection" relativePoint="BOTTOMLEFT" x="0" y="-10"/></Anchors>
+        <Frames>
+          <!-- Hit Roll (Acierto) -->
+          <Button name="$parentHitRoll" parentKey="HitRoll" enableMouse="true" inherits="UIDropDownMenuTemplate">
+            <Size x="250" y="22"/>
+            <Anchors><Anchor point="TOPLEFT" x="-15" y="0"/></Anchors>
+            <Layers><Layer level="ARTWORK"><FontString inherits="GameFontNormalLeft" text="Hit Roll (Acierto)"><Anchors><Anchor point="TOPLEFT" x="0" y="20"/></Anchors></FontString></Layer></Layers>
+            <Scripts>
+              <OnLoad>UIDropDownMenu_SetWidth(self, 150, 5)</OnLoad>
+              <OnShow>UIDropDownMenu_Initialize( self, DiceMaster4.SpellEditor_HitRoll_OnLoad )</OnShow>
+            </Scripts>
+          </Button>
+
+          <!-- Tipo de Tirada -->
+          <Button name="$parentRollType" parentKey="RollType" enableMouse="true" inherits="UIDropDownMenuTemplate">
+            <Size x="250" y="22"/>
+            <Anchors><Anchor point="TOPLEFT" x="-15" y="-25"/></Anchors> <!-- Bajado un poco -->
+            <Layers><Layer level="ARTWORK"><FontString inherits="GameFontNormalLeft" text="Roll Type"><Anchors><Anchor point="TOPLEFT" x="0" y="20"/></Anchors></FontString></Layer></Layers>
+            <Scripts>
+              <OnLoad>UIDropDownMenu_SetWidth(self, 250, 5)</OnLoad>
+              <OnShow>UIDropDownMenu_Initialize( self, DiceMaster4.SpellEditor_RollType_OnLoad )</OnShow>
+            </Scripts>
+          </Button>
+
+          <!-- Dados y Modificador -->
+          <EditBox name="$parentRollDice" parentKey="RollDice" font="GameFontNormalMed2" inherits="InputBoxTemplate">
+            <Size x="60" y="12"/><Anchors><Anchor point="TOPLEFT" relativeKey="$parent.RollType" relativePoint="BOTTOMLEFT" x="15" y="-25"/></Anchors>
+            <Layers><Layer level="ARTWORK"><FontString inherits="GameFontNormalLeft" text="Dice"><Anchors><Anchor point="TOPLEFT" x="0" y="20"/></Anchors></FontString></Layer></Layers>
+            <Scripts><OnLoad>self:SetAutoFocus(false) self:SetTextColor(1, 1, 1)</OnLoad><OnEscapePressed function="EditBox_ClearFocus"/><OnEnterPressed function="EditBox_ClearFocus"/></Scripts>
+          </EditBox>
+          
+          <EditBox name="$parentRollMod" parentKey="RollMod" font="GameFontNormalMed2" inherits="InputBoxTemplate">
+            <Size x="40" y="12"/><Anchors><Anchor point="LEFT" relativeKey="$parent.RollDice" relativePoint="RIGHT" x="10" y="0"/></Anchors>
+            <Layers><Layer level="ARTWORK"><FontString inherits="GameFontNormalLeft" text="Mod"><Anchors><Anchor point="TOPLEFT" x="0" y="20"/></Anchors></FontString></Layer></Layers>
+            <Scripts><OnLoad>self:SetAutoFocus(false) self:SetTextColor(1, 1, 1)</OnLoad><OnEscapePressed function="EditBox_ClearFocus"/><OnEnterPressed function="EditBox_ClearFocus"/></Scripts>
+          </EditBox>
+
+          <!-- Tipo de Daño -->
+          <Button name="$parentDamageType" parentKey="DamageType" enableMouse="true" inherits="UIDropDownMenuTemplate">
+            <Size x="150" y="22"/>
+            <Anchors><Anchor point="TOPRIGHT" x="-5" y="-73"/></Anchors> <!-- Bajado para alinearse con los dados -->
+            <Layers><Layer level="ARTWORK"><FontString inherits="GameFontNormalLeft" text="Damage Type"><Anchors><Anchor point="TOPLEFT" x="0" y="20"/></Anchors></FontString></Layer></Layers>
+            <Scripts>
+              <OnLoad>UIDropDownMenu_SetWidth(self, 150, 5)</OnLoad>
+              <OnShow>UIDropDownMenu_Initialize( self, DiceMaster4.SpellEditor_DamageType_OnLoad )</OnShow>
+            </Scripts>
+          </Button>
+        </Frames>
+      </Frame>
+
+      <!-- Descripción -->
+      <ScrollFrame name="$parentDesc" parentKey="Desc" inherits="InputScrollFrameTemplate">
+        <Size x="340" y="60"/><Anchors><Anchor point="TOPLEFT" relativeKey="$parent.RollSection" relativePoint="BOTTOMLEFT" x="0" y="-24"/></Anchors>
+        <Layers><Layer level="ARTWORK">
+        <FontString inherits="GameFontNormalLeft" text="Description">
+        <Anchors>
+        <Anchor point="TOPLEFT" x="0" y="20"/>
+        </Anchors>
+        </FontString>
+        </Layer>
+        </Layers>
+        <KeyValues>
+        <KeyValue key="instructions" value="A description of this spell."/>
+        <KeyValue key="hideCharCount" value="true" type="boolean"/>
+        </KeyValues>
+        <Scripts>
+        <OnLoad>InputScrollFrame_OnLoad(self);
+        </OnLoad>
+        </Scripts>
+      </ScrollFrame>
+
+
+      <!-- Botones -->
+      <Button parentKey="SaveButton" inherits="MagicButtonTemplate" text="Save">
+        <Size x="100" y="22"/>
+        <Anchors>
+          <Anchor point="BOTTOMRIGHT" x="-6" y="4"/>
+        </Anchors>
+        <Scripts>
+          <OnClick>DiceMaster4.SpellEditor_Save()</OnClick>
+        </Scripts>
+      </Button>
+
+      <Button parentKey="CloseButton" inherits="MagicButtonTemplate" text="Close">
+        <Size x="80" y="22"/>
+        <Anchors>
+          <Anchor point="RIGHT" relativeKey="$parent.SaveButton" relativePoint="LEFT" x="-4" y="0"/>
+        </Anchors>
+        <Scripts>
+          <OnClick>DiceMaster4.SpellEditor_Close()</OnClick>
+        </Scripts>
+      </Button>
+
+      <Button parentKey="AddToSpellbookButton" inherits="MagicButtonTemplate" text="Add to Book">
+        <Size x="100" y="22"/>
+        <Anchors>
+          <Anchor point="RIGHT" relativeKey="$parent.CloseButton" relativePoint="LEFT" x="-4" y="0"/>
+        </Anchors>
+        <Scripts>
+          <OnClick>DiceMaster4.SpellEditor_AddToSpellbook()</OnClick>
+        </Scripts>
+      </Button>
+      
+    </Frames>
+  </Frame>
+</Ui>

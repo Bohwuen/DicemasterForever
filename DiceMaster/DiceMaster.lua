@@ -1551,6 +1551,7 @@ function Me:OnEnable()
 	Me.ConvertCollections()
 	Me.Emoji_Init()
 	Me.PostTracker_Init()
+	Me.Spellbook_Init()
 	
 	Me.ApplyKeybindings()
 	Me.ApplyUiScale()

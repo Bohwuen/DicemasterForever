@@ -52,6 +52,8 @@ Editors/SecretEditor.lua
 Editors/RecipeEditor.lua
 Editors/MerchantEditor.lua
 Editors/Book.lua
+Editors/SpellEditor.lua
+Editors\StatsFrame.lua
 Resources/DiceMaster_Resources.lua
 Resources/Lists/SoundList.lua
 Resources/Lists/ModelList.lua
@@ -71,6 +73,7 @@ Names.lua
 Emojis.lua
 MinimapButton.lua
 RollTracker.lua
+SpellBook.lua
 RollBanner.lua
 PostTracker.lua
 MoraleBar.lua

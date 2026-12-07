@@ -2908,6 +2908,148 @@
 			</OnHide>
 		</Scripts>
 	  </Frame>
+
+
+	<!-- FRAME: ESTADÍSTICAS (Hoja de Personaje) -->
+	<Frame name="DiceMasterStatsFrame" parentKey="statsFrame" enableMouse="true" hidden="true">
+		<Size x="298" y="309"/>
+		<Anchors>
+			<Anchor point="TOPLEFT" x="4" y="-60"/>
+			<Anchor point="BOTTOMRIGHT" x="-6" y="26"/>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture setAllPoints="true">
+					<Color r="0" g="0" b="0" a="0.8"/>
+				</Texture>
+			</Layer>
+			<Layer level="OVERLAY">
+				<FontString parentKey="Title" inherits="GameFontNormal" text="ESTADÍSTICAS" justifyH="CENTER">
+					<Anchors>
+						<Anchor point="TOP" y="-10"/>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+
+		<Frames>
+			<!-- ScrollFrame para el contenido (se llenará desde Lua) -->
+			<ScrollFrame parentKey="ScrollFrame" inherits="UIPanelScrollFrameTemplate">
+				<Anchors>
+					<Anchor point="TOPLEFT" x="10" y="-30"/>
+					<Anchor point="BOTTOMRIGHT" x="-30" y="10"/>
+				</Anchors>
+				<ScrollChild>
+					<Frame parentKey="Content">
+						<!-- Usamos setAllPoints para que el Content ocupe todo el ancho del ScrollFrame -->
+						<Size x="260" y="10"/> 
+					</Frame>
+				</ScrollChild>
+			</ScrollFrame>
+		</Frames>
+	</Frame>
+
+	<!-- FRAME VACÍO: LIBRO DE CONJUROS -->
+	<Frame name="DiceMasterSpellbookFrame" parentKey="spellbookFrame" enableMouse="true" hidden="true">
+		<Size x="298" y="309"/>
+		<Anchors>
+			<Anchor point="TOPLEFT" x="4" y="-60"/>
+			<Anchor point="BOTTOMRIGHT" x="-6" y="26"/>
+		</Anchors>
+		<Layers>
+			<Layer level="BACKGROUND">
+				<Texture setAllPoints="true">
+					<Color r="0" g="0" b="0" a="1.0"/>
+				</Texture>
+			</Layer>
+			<Layer level="OVERLAY">
+				<FontString parentKey="Title" inherits="GameFontNormal" text="LIBRO DE CONJUROS" justifyH="CENTER">
+					<Anchors>
+						<Anchor point="TOP" y="-100"/>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+
+		<Frames>
+			<!-- Grid de Hechizos (6x4) -->
+			<Frame name="$parentGrid" parentKey="grid">
+				<Anchors>
+					<Anchor point="TOPLEFT" x="10" y="-30"/>
+					<Anchor point="BOTTOMRIGHT" x="-10" y="50"/>
+				</Anchors>
+			</Frame>
+
+			<!-- Botón "Nuevo Hechizo" -->
+			<Button name="$parentNewSpellButton" parentKey="newSpellButton" inherits="UIPanelButtonTemplate">
+				<Size x="120" y="22"/>
+				<Anchors>
+					<Anchor point="BOTTOMLEFT" x="10" y="10"/>
+				</Anchors>
+				<Scripts>
+					<OnLoad>
+						self:SetText(L["New Spell"])
+					</OnLoad>
+					<OnClick>
+						print("|cff00ff00[DiceMaster]|r Abriendo editor de hechizos...")
+						DiceMaster4.SpellEditor_Open(nil)
+					</OnClick>
+				</Scripts>
+			</Button>
+
+			<!-- Botón "Añadir hechizos existentes" -->
+			<Button name="$parentAddSpellButton" parentKey="addSpellButton" inherits="UIPanelButtonTemplate">
+				<Size x="120" y="22"/>
+				<Anchors>
+					<Anchor point="LEFT" relativeKey="$parent.newSpellButton" relativePoint="RIGHT" x="5" y="0"/>
+				</Anchors>
+				<Scripts>
+					<OnLoad>
+						self:SetText("Añadir al libro")
+					</OnLoad>
+					<OnClick>
+						DiceMaster4.SpellbookPicker_Open()
+					</OnClick>
+				</Scripts>
+			</Button>
+
+			<!-- Botones de paginación -->
+			<Button name="$parentPrevPage" parentKey="prevPage">
+				<Size x="32" y="32"/>
+				<Anchors>
+					<Anchor point="BOTTOMLEFT" x="140" y="10"/>
+				</Anchors>
+				<NormalTexture file="Interface\Buttons\UI-SpellbookIcon-PrevPage-Up"/>
+				<PushedTexture file="Interface\Buttons\UI-SpellbookIcon-PrevPage-Down"/>
+				<HighlightTexture file="Interface\Buttons\UI-Common-MouseHilight" alphaMode="ADD"/>
+				<Scripts>
+					<OnClick>
+						if DiceMaster4.Spellbook_PrevPage then DiceMaster4.Spellbook_PrevPage() end
+					</OnClick>
+				</Scripts>
+			</Button>
+
+			<Button name="$parentNextPage" parentKey="nextPage">
+				<Size x="32" y="32"/>
+				<Anchors>
+					<Anchor point="LEFT" relativeKey="$parent.prevPage" relativePoint="RIGHT" x="10" y="0"/>
+				</Anchors>
+				<NormalTexture file="Interface\Buttons\UI-SpellbookIcon-NextPage-Up"/>
+				<PushedTexture file="Interface\Buttons\UI-SpellbookIcon-NextPage-Down"/>
+				<HighlightTexture file="Interface\Buttons\UI-Common-MouseHilight" alphaMode="ADD"/>
+				<Scripts>
+					<OnClick>
+						if DiceMaster4.Spellbook_NextPage then DiceMaster4.Spellbook_NextPage() end
+					</OnClick>
+				</Scripts>
+			</Button>
+
+			<!-- Texto de página actual -->
+			<Button name="$parentPageTextButton" parentKey="pageTextButton" hidden="true">
+				<!-- Botón invisible para contener el texto -->
+			</Button>
+		</Frames>
+	</Frame>
 	  
 		<Button name="$parentTab1" parentKey="Tab1" useParentLevel="true" inherits="PanelTabButtonTemplate" id="1">
 			<Anchors>
@@ -2918,29 +3060,33 @@
 					self:SetText(L["Traits"])
 				</OnLoad>
 				<OnClick>
-					DiceMaster4.editor.Inset:SetPoint("BOTTOMLEFT", 4, 40)
-					DiceMaster4.editor.Bg:SetPoint("BOTTOMRIGHT", -6, 40)
-					DiceMaster4.editor.Inset:Show();
-					DiceMaster4.editor.Bg:Show()
-					PanelTemplates_SetTab(DiceMaster4.editor, 1);
-					DiceMasterTraitsFrame:Show();
-					DiceMasterTraitEditor.PortraitContainer.portrait:SetTexture( "Interface/AddOns/DiceMaster/Texture/TraitFrameIcon" )
-					DiceMasterTraitEditorTitleText:SetText(L["Traits"]);
-					DiceMasterTraitEditor.NoSkillsWarning:Hide()
-					DiceMasterTraitEditor.FormatBar:Show();
-					for i = 1,5 do
-						DiceMaster4.editor.trait_buttons[i]:Show();
-					end
-					DiceMasterPetFrame:Hide();
-					DiceMasterSkillFrame:Hide();
-					DiceMasterTraitEditorInventoryFrame:Hide()
-					DiceMasterTraitEditorInventoryTab:SetChecked( false )
-					DiceMasterTraitEditorShopFrame:Hide()
-					DiceMasterTraitEditorShopTab:SetChecked( false )
-					DiceMasterTraitEditorBankFrame:Hide()
-					DiceMasterTraitEditorBankTab:SetChecked( false )
-					PlaySound(841)
-					DiceMaster4.TraitEditor_OnTabChanged()
+						DiceMaster4.editor.Inset:SetPoint("BOTTOMLEFT", 4, 40)
+						DiceMaster4.editor.Bg:SetPoint("BOTTOMRIGHT", -6, 40)
+						DiceMaster4.editor.Inset:Show();
+						DiceMaster4.editor.Bg:Show()
+						PanelTemplates_SetTab(DiceMaster4.editor, 1);
+						DiceMasterTraitsFrame:Show();
+						DiceMasterTraitEditor.PortraitContainer.portrait:SetTexture( "Interface/AddOns/DiceMaster/Texture/TraitFrameIcon" )
+						DiceMasterTraitEditorTitleText:SetText(L["Traits"]);
+						DiceMasterTraitEditor.NoSkillsWarning:Hide()
+						DiceMasterTraitEditor.FormatBar:Show();
+						for i = 1,5 do
+							DiceMaster4.editor.trait_buttons[i]:Show();
+						end
+						DiceMasterPetFrame:Hide();
+						DiceMasterSkillFrame:Hide();
+						DiceMasterTraitEditorInventoryFrame:Hide()
+						DiceMasterTraitEditorInventoryTab:SetChecked( false )
+						DiceMasterTraitEditorShopFrame:Hide()
+						DiceMasterTraitEditorShopTab:SetChecked( false )
+						DiceMasterTraitEditorBankFrame:Hide()
+						DiceMasterTraitEditorBankTab:SetChecked( false )
+						DiceMasterStatsFrame:Hide()          
+						DiceMasterTraitEditorStatsTab:SetChecked( false ) 
+						DiceMasterSpellbookFrame:Hide()        
+						DiceMasterTraitEditorSpellbookTab:SetChecked( false ) 
+						PlaySound(841)
+						DiceMaster4.TraitEditor_OnTabChanged()
 				</OnClick>
 			</Scripts>
 		</Button>
@@ -2974,6 +3120,10 @@
 					DiceMasterTraitEditorShopTab:SetChecked( false )									
 					DiceMasterTraitEditorBankFrame:Hide()
 					DiceMasterTraitEditorBankTab:SetChecked( false )
+					DiceMasterStatsFrame:Hide()
+					DiceMasterTraitEditorStatsTab:SetChecked( false )
+					DiceMasterSpellbookFrame:Hide()
+					DiceMasterTraitEditorSpellbookTab:SetChecked( false )
 					PlaySound(841)
 					DiceMaster4.TraitEditor_OnTabChanged()
 				</OnClick>
@@ -3010,6 +3160,10 @@
 					DiceMasterTraitEditorShopTab:SetChecked( false )									
 					DiceMasterTraitEditorBankFrame:Hide()
 					DiceMasterTraitEditorBankTab:SetChecked( false )
+					DiceMasterStatsFrame:Hide()
+					DiceMasterTraitEditorStatsTab:SetChecked( false )
+					DiceMasterSpellbookFrame:Hide()
+					DiceMasterTraitEditorSpellbookTab:SetChecked( false )
 					PlaySound(841)
 					DiceMaster4.TraitEditor_OnTabChanged()
 				</OnClick>
@@ -3045,6 +3199,10 @@
 			</OnLoad>
 			<OnClick>
 				if button == "LeftButton" then
+					DiceMasterStatsFrame:Hide()
+					DiceMasterSpellbookFrame:Hide()
+					DiceMasterTraitEditorStatsTab:SetChecked(false)
+					DiceMasterTraitEditorSpellbookTab:SetChecked(false)
 					PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
 					PanelTemplates_SetTab(DiceMaster4.editor, 0);
 					DiceMaster4.editor.Inset:Hide();
@@ -3114,6 +3272,10 @@
 			</OnLoad>
 			<OnClick>
 				if button == "LeftButton" then
+					DiceMasterStatsFrame:Hide()
+					DiceMasterSpellbookFrame:Hide()
+					DiceMasterTraitEditorStatsTab:SetChecked(false)
+					DiceMasterTraitEditorSpellbookTab:SetChecked(false)
 					PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
 					PanelTemplates_SetTab(DiceMaster4.editor, 0);
 					DiceMaster4.editor.Inset:Hide();
@@ -3153,6 +3315,134 @@
 		<HighlightTexture file="Interface\Buttons\ButtonHilight-Square" alphaMode="ADD"/>
 		<CheckedTexture file="Interface\Buttons\CheckButtonHilight" alphaMode="ADD"/>
 	  </CheckButton>
+
+	<!-- ============================================ -->
+	<!-- NUEVA PESTAÑA: ESTATUS (debajo de Tienda)    -->
+	<!-- ============================================ -->
+	<CheckButton name="$parentStatsTab" frameLevel="510">
+		<Size x="32" y="32"/>
+		<Anchors>
+			<Anchor point="TOPLEFT" relativeTo="$parentShopTab" relativePoint="BOTTOMLEFT" x="0" y="-18"/>
+		</Anchors>
+		<Layers>
+			<Layer level="BORDER">
+				<Texture file="Interface\SpellBook\SpellBook-SkillLineTab">
+					<Size x="64" y="64"/>
+					<Anchors>
+						<Anchor point="TOPLEFT" x="-3" y="11"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+			<Layer level="ARTWORK">
+				<Texture parentKey="Icon" file="Interface/Icons/achievement_character_human_male">
+					<Size x="32" y="32"/>
+					<Anchors>
+						<Anchor point="CENTER"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnClick>
+				if button == "LeftButton" then
+					-- Desmarcar botones laterales
+					DiceMasterTraitEditorBankTab:SetChecked( false )
+					DiceMasterTraitEditorInventoryTab:SetChecked( false )
+					DiceMasterTraitEditorShopTab:SetChecked( false )
+					DiceMasterTraitEditorSpellbookTab:SetChecked( false )
+					
+					-- Ocultar paneles existentes
+					DiceMasterTraitEditorInventoryFrame:Hide()
+					DiceMasterTraitEditorShopFrame:Hide()
+					DiceMasterTraitEditorBankFrame:Hide()
+					
+					DiceMasterTraitEditor.FormatBar:Hide()
+					for i = 1, 5 do
+						DiceMaster4.editor.trait_buttons[i]:Hide()
+					end
+					
+					-- Mostrar Estatus
+					DiceMaster4.TraitEditor_ShowTab( "Stats" )
+					self:SetChecked( true )
+				end
+			</OnClick>
+			<OnEnter>
+				GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+				GameTooltip:SetText( L["Estatus"] );
+				GameTooltip:Show();
+			</OnEnter>
+			<OnLeave>
+				GameTooltip:Hide();
+			</OnLeave>
+		</Scripts>
+		<NormalTexture/>
+		<HighlightTexture file="Interface/Buttons/ButtonHilight-Square" alphaMode="ADD"/>
+		<CheckedTexture file="Interface/Buttons/CheckButtonHilight" alphaMode="ADD"/>
+	</CheckButton>
+
+	<!-- ============================================ -->
+	<!-- NUEVA PESTAÑA: CONJUROS (debajo de Estatus)  -->
+	<!-- ============================================ -->
+	<CheckButton name="$parentSpellbookTab" frameLevel="510">
+		<Size x="32" y="32"/>
+			<Anchors>
+				<Anchor point="TOPLEFT" relativeTo="$parentStatsTab" relativePoint="BOTTOMLEFT" x="0" y="-18"/>
+			</Anchors>
+		<Layers>
+			<Layer level="BORDER">
+				<Texture file="Interface\SpellBook\SpellBook-SkillLineTab">
+					<Size x="64" y="64"/>
+					<Anchors>
+						<Anchor point="TOPLEFT" x="-3" y="11"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+			<Layer level="ARTWORK">
+				<Texture parentKey="Icon" file="Interface/Icons/inv_misc_book_07">
+					<Size x="32" y="32"/>
+					<Anchors>
+						<Anchor point="CENTER"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Scripts>
+			<OnClick>
+				if button == "LeftButton" then
+					-- Desmarcar botones laterales
+					DiceMasterTraitEditorBankTab:SetChecked( false )
+					DiceMasterTraitEditorInventoryTab:SetChecked( false )
+					DiceMasterTraitEditorShopTab:SetChecked( false )
+					DiceMasterTraitEditorStatsTab:SetChecked( false )
+					
+					-- Ocultar paneles existentes
+					DiceMasterTraitEditorInventoryFrame:Hide()
+					DiceMasterTraitEditorShopFrame:Hide()
+					DiceMasterTraitEditorBankFrame:Hide()
+					
+					DiceMasterTraitEditor.FormatBar:Hide()
+					for i = 1, 5 do
+						DiceMaster4.editor.trait_buttons[i]:Hide()
+					end
+					
+					-- Mostrar Conjuros
+					DiceMaster4.TraitEditor_ShowTab( "Spellbook" )
+					self:SetChecked( true )
+				end
+			</OnClick>
+			<OnEnter>
+				GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+				GameTooltip:SetText( L["Conjuros"] );
+				GameTooltip:Show();
+			</OnEnter>
+			<OnLeave>
+				GameTooltip:Hide();
+			</OnLeave>
+		</Scripts>
+		<NormalTexture/>
+		<HighlightTexture file="Interface/Buttons/ButtonHilight-Square" alphaMode="ADD"/>
+		<CheckedTexture file="Interface/Buttons/CheckButtonHilight" alphaMode="ADD"/>
+	</CheckButton>
 	  
 	  <CheckButton name="$parentBankTab" frameLevel="510">
 		<Size x="32" y="32"/>
@@ -3183,6 +3473,10 @@
 			</OnLoad>
 			<OnClick>
 				if button == "LeftButton" then
+					DiceMasterStatsFrame:Hide()
+					DiceMasterSpellbookFrame:Hide()
+					DiceMasterTraitEditorStatsTab:SetChecked(false)
+					DiceMasterTraitEditorSpellbookTab:SetChecked(false)
 					PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
 					PanelTemplates_SetTab(DiceMaster4.editor, 0);
 					DiceMaster4.editor.Inset:Hide();
@@ -3218,7 +3512,7 @@
 		<HighlightTexture file="Interface\Buttons\ButtonHilight-Square" alphaMode="ADD"/>
 		<CheckedTexture file="Interface\Buttons\CheckButtonHilight" alphaMode="ADD"/>
 	  </CheckButton>
-	  
+
 	  <Frame parentKey="FormatBar">
 		<Size x="265" y="36"/>
 		<Anchors>

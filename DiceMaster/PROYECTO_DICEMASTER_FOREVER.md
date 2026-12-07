@@ -68,3 +68,4 @@ En `Dice.lua` hay código de debug que **debe eliminarse** antes de una versión
 ## 6. Notas finales
 - El contexto de esta conversación está llegando a su límite. Si se necesita asistencia adicional, usar este documento como "traspaso de contexto" para un nuevo chat.
 - Prioridad actual: Terminar de pulir el addon base y luego empezar con el Libro de Conjuros.
+

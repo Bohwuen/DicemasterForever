@@ -147,7 +147,7 @@ local DB_DEFAULTS = {
 }
 
 -- Initialize traits.
--- Initialize traits.
+
 do
 	local numbers = { L["One"], L["Two"], L["Three"], L["Four"], L["Five"] }
 	for i = 1, 5 do

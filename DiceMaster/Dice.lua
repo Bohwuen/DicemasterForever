@@ -28,7 +28,14 @@ local playerCleanTime   = {}  --   (")_(")
 -- Sanitizador central de nombres para WoW: Forever.
 -------------------------------------------------------------------------------
 function Me.GetCleanPlayerName( name )
+    -- 1. GUARDIÁN PARA FOREVER: Si el valor es secreto, no podemos tocarlo.
+    --    Devolvemos nil para que el addon ignore esta inspección.
+    if issecretvalue and issecretvalue(name) then
+        return nil
+    end
+
     if type( name ) ~= "string" or name == "" then return nil end
+    
     name = name:gsub( "|c%x%x%x%x%x%x%x%x", "" ):gsub( "|r", "" )
     
     -- Cortar en las frases del sistema de Forever
