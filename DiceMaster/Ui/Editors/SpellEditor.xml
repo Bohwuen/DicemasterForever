@@ -210,16 +210,6 @@
         </Scripts>
       </Button>
 
-      <Button parentKey="AddToSpellbookButton" inherits="MagicButtonTemplate" text="Add to Book">
-        <Size x="100" y="22"/>
-        <Anchors>
-          <Anchor point="RIGHT" relativeKey="$parent.CloseButton" relativePoint="LEFT" x="-4" y="0"/>
-        </Anchors>
-        <Scripts>
-          <OnClick>DiceMaster4.SpellEditor_AddToSpellbook()</OnClick>
-        </Scripts>
-      </Button>
-      
     </Frames>
   </Frame>
 </Ui>

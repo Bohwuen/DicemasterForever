@@ -151,3 +151,382 @@ Hoy nos hemos centrado en **conectar el Editor de Hechizos con el Panel de Estat
 *   [ ] Terminar de pulir el sistema de Cargas (falta UI para ver las cargas actuales).
 *   [ ] Implementar el botón de "Clic Derecho" en la rejilla del libro para asignar hechizos visualmente.
 *   [ ] Empezar con el **SpellTracker** (rastreador de hechizos lanzados).
+
+# 📘 PROYECTO DICEMASTER: FOREVER
+## Estado actual — 07/12/2026
+
+## 1. Resumen del proyecto
+
+Porteo y expansión del addon **DiceMaster** (originalmente desarrollado para Retail) a **WoW: Forever**.
+
+El objetivo principal es crear un sistema de rol que incluya:
+
+- Un **Libro de Conjuros** con biblioteca de hechizos, páginas y selección de conjuros.
+- Una **Hoja de Personaje** con estadísticas, habilidades, armas, modificadores y defensas.
+- Un **Editor de Hechizos** conectado con las estadísticas del personaje.
+- Un futuro motor de lanzamiento y seguimiento de hechizos.
+
+Se aprovecha la infraestructura original de tiradas y rasgos de DiceMaster, adaptándola a las particularidades de Forever: nombres con apellido, diferencias de API y funciones que no están disponibles o se comportan de forma distinta.
+
+---
+
+# 2. Estado actual del proyecto
+
+## 2.1. Sistema de nombres (sanitizador)
+
+**Estado: Implementado.**
+
+Se ha creado un sistema para normalizar los nombres de los personajes y evitar errores de identificación entre jugadores.
+
+Funciones principales:
+
+- `Me.GetCleanPlayerName(name)`: limpia y unifica nombres, apellidos, guiones y nombres de reino.
+- `Me.GetPlayerFullName()`: devuelve el nombre completo del jugador.
+- `Me.IsSamePlayer(a, b)`: compara nombres de forma segura.
+
+Aplicado en:
+
+- `Dice.lua`
+- `Comm.lua`
+- `Inspect.lua`
+- `RollTracker.lua`
+
+## 2.2. Motor de tiradas y RollTracker
+
+**Estado: Adaptado y funcional.**
+
+- **Patrón universal:** `SYSTEM_ROLL_PATTERN = "^(.-)%s*(%d+)%s*%((%d+)%-(%d+)%)"` permite capturar tiradas independientemente del idioma.
+- **Filtro de chat:** `RollFilter` intercepta y oculta los mensajes nativos.
+- **Emparejamiento:** `CheckRolls` fuerza la conversión mediante `tonumber` y conserva correctamente el modificador.
+- **Inspector:** el evento `PLAYER_TARGET_CHANGED` de `Events.lua` abre la inspección correctamente. Se eliminó `UnitIsPlayer`, que daba problemas en Forever.
+- **Model Picker:** se sustituyó `PlayerModel` por `Model` para evitar cierres inesperados.
+
+## 2.3. Libro de Conjuros
+
+**Estado: Motor de datos e interfaz básica implementados. Selector múltiple funcional.**
+
+### Motor de datos (`SpellBook.lua`)
+
+- CRUD de hechizos:
+  - Crear.
+  - Leer.
+  - Actualizar.
+  - Eliminar.
+- Biblioteca de hechizos almacenada en `Me.Profile.spellbook`.
+- Sistema de páginas y casillas mediante `Me.Profile.spellbook.pages`.
+- Cada página dispone de **42 slots**.
+- Exportación e importación mediante Base64.
+- Comandos de chat `/dmspell`:
+  - `create`
+  - `list`
+  - `delete`
+  - `setslot`
+  - `add`
+  - `export`
+  - `import`
+  - `wipe`
+  - `resetids`
+
+La biblioteca conserva los datos de los hechizos. Las páginas del libro almacenan sus identificadores, evitando duplicar los datos de cada conjuro.
+
+### Interfaz gráfica
+
+- Integrada como pestaña lateral en el `TraitEditor`.
+- Rejilla de **42 casillas**, distribuidas en 6 columnas y 7 filas.
+- Fondo de pergamino.
+- Paginación mediante botones de anterior y siguiente.
+- Visualización de los iconos de los hechizos.
+- Integración con el editor de hechizos.
+
+### Selector múltiple (`SpellbookPicker`)
+
+**Estado: Implementado y probado.**
+
+Se ha creado una ventana independiente para seleccionar hechizos de la biblioteca y añadirlos al libro.
+
+Características:
+
+- Muestra los hechizos guardados en la biblioteca.
+- Permite seleccionar varios hechizos antes de confirmar.
+- Los seleccionados muestran un borde dorado.
+- Los hechizos que ya están en la página actual aparecen bloqueados y diferenciados visualmente.
+- El botón **«Añadir seleccionados»** incorpora los hechizos a las primeras casillas libres.
+- Si no hay espacio suficiente, añade los que caben y avisa de los restantes.
+- Cancelar cierra el selector sin modificar el libro.
+- No duplica los datos: añade los identificadores de los hechizos a los slots de la página.
+
+Se han probado la apertura, los iconos, los tooltips, la selección múltiple, el bloqueo de hechizos ya añadidos, la cancelación, la biblioteca vacía y el caso de página llena.
+
+## 2.4. Editor de Hechizos (`SpellEditor`)
+
+**Estado: Editor funcional con campos principales y conexión con StatsFrame.**
+
+Se ha rediseñado el editor para permitir configurar los datos necesarios para los futuros lanzamientos.
+
+### Campos implementados
+
+- Nombre.
+- Escuela.
+- Descripción.
+- Icono mediante selector.
+- Tiempo de lanzamiento.
+- Rango.
+- Cooldown.
+- Coste de maná.
+
+### Sistema de cargas
+
+Se ha implementado la configuración de cargas con las siguientes posibilidades:
+
+- Aumentar una o dos cargas.
+- Consumir cargas para convertirlas en modificadores de daño.
+- Consumir cargas para convertirlas en cantidad de dados.
+
+### Tipos de tirada
+
+Se ha añadido un desplegable para seleccionar el origen del daño:
+
+- **Daño/Sanación de hechizo:** utiliza las estadísticas del perfil.
+- **Daño de armas:** obtiene los datos del arma correspondiente en `StatsFrame`.
+
+### Hit Roll (tirada de acierto)
+
+- Desplegable conectado con las habilidades del personaje.
+- Permite seleccionar el atributo o habilidad que se utilizará para determinar el acierto.
+
+### Iconos
+
+Se corrigió el problema que impedía actualizar la textura del icono al seleccionar uno nuevo.
+
+### Guardado
+
+Los hechizos se guardan en `Me.Profile.spellbook` mediante la lógica de guardado del editor.
+
+## 2.5. Panel de Estatus (`StatsFrame`)
+
+**Estado: Estructura principal implementada y en desarrollo.**
+
+El panel constituye la hoja de personaje y proporciona los valores que utilizarán posteriormente los hechizos y las tiradas.
+
+### Sección General
+
+Incluye:
+
+- Salud.
+- Recurso (maná).
+- Velocidad.
+
+Cada estadística dispone de un valor base y un modificador.
+
+**Sincronización de Salud y Maná:**
+
+- Al modificar el modificador, se recalcula el máximo.
+- El valor actual se ajusta al nuevo máximo.
+- Se utiliza la opción B: el recurso actual se rellena hasta el nuevo máximo.
+
+**Velocidad:**
+
+- El valor base predeterminado es 100.
+- La casilla del valor base ahora es editable.
+- El valor se guarda en `Me.db.profile.speed`.
+- El modificador se mantiene independiente en `Me.db.profile.speedMod`.
+
+### Sección de Habilidades
+
+- Lee los datos de `Profile.skills`.
+- Admite cabeceras y habilidades.
+- Cada habilidad tiene un valor base y un modificador externo editable.
+- Los valores base permanecen bloqueados para evitar modificaciones accidentales.
+
+### Sección de Armas
+
+Se ha desarrollado una estructura dinámica para gestionar las armas del personaje.
+
+Cada arma dispone de tres líneas:
+
+1. Nombre personalizado y opciones de equipamiento:
+   - Mano izquierda.
+   - Mano derecha.
+   - Dos manos.
+2. Desplegable de tipo de arma y selección de `Hit Roll`.
+3. Dado, modificador y tipo de daño.
+
+Características adicionales:
+
+- Los tipos de arma se obtienen de una base de datos de armas.
+- El editor de hechizos puede consultar el arma equipada para calcular el daño.
+- Se incorporaron botones para realizar directamente las tiradas de acierto y daño desde la hoja de personaje.
+- Se está trabajando en los controles de gestión de armas, incluida su incorporación a la hoja.
+
+---
+
+# 3. Archivos modificados y creados
+
+| Archivo | Estado | Función |
+|---|---|---|
+| `Dice.lua` | Modificado | Sanitizador, patrón universal y filtros de tiradas. |
+| `Comm.lua` | Modificado | Normalización de nombres. |
+| `Inspect.lua` | Modificado | Nombres limpios e inspección de objetivos. |
+| `RollTracker.lua` | Modificado | Iconos, nombres y comprobaciones. |
+| `Events.lua` | Modificado | Adaptación de eventos para Forever. |
+| `SpellBook.lua` | Creado / ampliado | Biblioteca, páginas, comandos y selector múltiple. |
+| `Editors/SpellEditor.lua` | Creado / ampliado | Lógica del editor de hechizos. |
+| `Ui/Editors/SpellEditor.xml` | Creado / ampliado | Interfaz del editor. |
+| `Editors/StatsFrame.lua` | Creado / ampliado | Lógica de la hoja de personaje. |
+| `Ui/Editors/StatsFrame.xml` | Creado | Estructura del panel de estatus. |
+| `Ui/Pickers/SpellbookPicker.xml` | Creado | Interfaz del selector múltiple. |
+| `Ui/Ui.xml` | Modificado | Inclusión de los nuevos XML. |
+| `DiceMaster.toc` | Modificado | Carga de los nuevos archivos. |
+| `Ui/Editors/TraitEditor.xml` | Modificado | Integración del Libro de Conjuros en el editor de rasgos. |
+
+---
+
+# 4. Bugs solucionados
+
+## 4.1. Editor de hechizos
+
+- Corregidas tablas `spellData` duplicadas y comas faltantes en `SpellEditor_Save`.
+- Eliminadas referencias al antiguo campo `RollHit`, sustituyéndolas por `HitRoll`.
+- Corregido el solapamiento visual entre los campos de daño y descripción aumentando la altura de `RollSection`.
+- Corregida la declaración duplicada de `local frame` en `SpellEditor_Open`.
+- Corregida la actualización de la textura del icono al seleccionar uno nuevo.
+
+## 4.2. Panel de estatus
+
+- Corregido el acceso a `weaponsFrame` cuando todavía no existía.
+- Ajustada la distribución de las estadísticas y modificadores para evitar solapamientos.
+- Corregida la estructura de las secciones de armas.
+- Añadida la posibilidad de editar el valor base de Velocidad.
+
+## 4.3. Libro de Conjuros
+
+- Corregida la duplicación de `Spellbook_DeleteSpell`, dejando una única definición.
+- Corregido el uso de `SetNormalTexture(nil)` en el selector de hechizos. Para limpiar la textura se utiliza el objeto de textura del botón mediante `GetNormalTexture()` y `SetTexture(nil)`.
+- Corregida la actualización de la rejilla y la selección de hechizos.
+- Verificado el bloqueo de hechizos que ya están incluidos en la página actual.
+
+---
+
+# 5. Hoja de ruta
+
+## Fase 3: Terminar el Editor de Hechizos
+
+**Estado: Parcialmente completada.**
+
+- [x] Añadir nombre, escuela y descripción.
+- [x] Añadir tiempo de lanzamiento, rango y cooldown.
+- [x] Añadir coste de maná.
+- [x] Implementar configuración de cargas.
+- [x] Implementar selección del origen del daño.
+- [x] Conectar `Hit Roll` con las habilidades del personaje.
+- [x] Corregir la actualización del icono.
+- [ ] Terminar de pulir la visualización y gestión de las cargas actuales.
+- [ ] Revisar y validar todos los campos antes de iniciar el motor de lanzamiento.
+
+## Fase 4: Terminar el Panel de Estatus
+
+**Estado: Parcialmente completada.**
+
+- [x] Crear la sección General.
+- [x] Implementar Salud, Maná y Velocidad con base y modificador.
+- [x] Permitir editar el valor base de Velocidad.
+- [x] Crear la sección de Habilidades.
+- [x] Crear la estructura dinámica de Armas.
+- [x] Conectar las armas con el sistema de tiradas del editor.
+- [x] Añadir tiradas directas de acierto y daño desde la hoja.
+- [ ] Terminar de pulir la gestión de armas.
+- [ ] Añadir la sección de Modificadores:
+  - Daño.
+  - Sanación.
+  - Crítico.
+  - Celeridad.
+- [ ] Añadir la sección de Defensas:
+  - Armadura.
+  - Esquiva.
+  - Bloqueo.
+- [ ] Añadir la sección de Resistencias:
+  - Fuego.
+  - Escarcha.
+  - Naturaleza.
+  - Sombra.
+  - Arcano.
+
+## Fase 5: Motor de Lanzamiento (`Spellbook_CastSpell`)
+
+**Estado: Pendiente.**
+
+- [ ] Consumir recursos (Salud y Maná).
+- [ ] Calcular modificadores utilizando los valores de `StatsFrame`.
+- [ ] Resolver la tirada de acierto.
+- [ ] Calcular daño o sanación.
+- [ ] Aplicar los efectos de las cargas.
+- [ ] Enviar el resultado al `SpellTracker`.
+- [ ] Aplicar estados y ejecutar efectos.
+
+## Fase 6: Crear el SpellTracker
+
+**Estado: Pendiente.**
+
+- [ ] Crear el panel de seguimiento de lanzamientos.
+- [ ] Mostrar los hechizos lanzados.
+- [ ] Añadir botón «Tirar Daño».
+- [ ] Añadir botón «Fallo».
+- [ ] Sincronizar los resultados con el Master.
+- [ ] Gestionar los estados y efectos de los lanzamientos.
+
+## Fase 7: Páginas y Drag & Drop
+
+**Estado: Parcialmente completada.**
+
+- [x] Crear la estructura de páginas.
+- [x] Implementar los botones de paginación.
+- [x] Implementar la asignación de hechizos mediante identificadores.
+- [x] Crear el selector múltiple para añadir hechizos a una página.
+- [ ] Implementar la paginación completa y su revisión.
+- [ ] Implementar el movimiento de hechizos entre slots.
+- [ ] Implementar el movimiento de hechizos entre páginas.
+- [ ] Implementar la asignación visual mediante clic derecho o interacción equivalente.
+
+---
+
+# 6. Notas técnicas importantes para el futuro
+
+- **No utilizar `PlayerModel` en Forever.** Usar `Model`.
+- **No utilizar `SetNormalTexture(nil)`** para limpiar texturas de botones. Utilizar el objeto de textura correspondiente, por ejemplo `button.icon:SetTexture(nil)` o la textura devuelta por `GetNormalTexture()`.
+- **Cuidado con `Me` en XML:** utilizar `DiceMaster4`, ya que `Me` es una variable local de Lua.
+- Evitar lógica compleja en XML. Las operaciones y comprobaciones deben implementarse en Lua.
+- Los nombres de los jugadores deben pasar por `Me.GetCleanPlayerName` cuando se comparen o utilicen para identificar jugadores.
+- Mantener separada la biblioteca de hechizos de las páginas del libro. Las páginas deben almacenar identificadores, no copias completas de los hechizos.
+- Antes de eliminar una función, comprobar que no existen referencias desde Lua o XML.
+- Evitar duplicar definiciones de funciones. Especialmente en `SpellBook.lua`, comprobar que solo exista una implementación de cada función.
+- Comprobar la compatibilidad de las funciones de API antes de utilizarlas en Forever.
+- Mantener el código XML lo más declarativo posible y centralizar la lógica de interfaz en funciones Lua.
+
+---
+
+# 7. Próximo objetivo de desarrollo
+
+El siguiente objetivo recomendado es **terminar de consolidar el `StatsFrame` y el `SpellEditor` antes de comenzar el motor de lanzamiento**.
+
+Orden de trabajo propuesto:
+
+1. Terminar los controles de gestión de armas.
+2. Completar las secciones de modificadores, defensas y resistencias.
+3. Revisar la persistencia de todos los valores de la hoja de personaje.
+4. Terminar la visualización y gestión de cargas del editor.
+5. Definir las reglas de cálculo del lanzamiento.
+6. Comenzar `Spellbook_CastSpell`.
+7. Desarrollar el `SpellTracker`.
+
+La prioridad es que los datos del personaje y los hechizos estén correctamente guardados y conectados antes de implementar los cálculos y la sincronización entre jugadores.
+
+---
+
+[x] Eliminado el antiguo botón «Añadir al libro» del SpellEditor.
+[x] Eliminada la función obsoleta Me.SpellEditor_AddToSpellbook().
+[x] El único mecanismo para incorporar hechizos al libro es ahora el SpellbookPicker.
+
+**Última actualización: 7 de diciembre de 2026.**
+
+**Estado general:** infraestructura de nombres y tiradas adaptada; biblioteca de hechizos y selector múltiple funcionales; editor de hechizos y hoja de personaje en desarrollo avanzado; motor de lanzamiento y SpellTracker pendientes.
+

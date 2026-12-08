@@ -969,3 +969,4 @@ L["TWO_HANDED_SHORT"] = "2H"
 L["MANA"] = "Mana"
 L["SKILLS"] = "Skills" -- o "SKILLS" en inglés
 L["RESISTANCES"] = "Resistances"
+L["Level %d %s %s"] = "Level %d %s %s"

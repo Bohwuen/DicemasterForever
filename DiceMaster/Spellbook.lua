@@ -18,17 +18,17 @@ local PICKER_SPELLS_PER_PAGE = 42
 -- =========================================================================
 
 function Me.Spellbook_Init()
-    -- Aseguramos que la tabla existe
+    -- Aseguramos que existe el libro del perfil.
     if not Me.Profile.spellbook then
         Me.Profile.spellbook = {}
     end
+
+    -- Las páginas siguen siendo independientes por perfil.
     if not Me.Profile.spellbook.pages then
-        Me.Profile.spellbook.pages = { {} } -- Una página inicial vacía
-    end
-    if not Me.Profile.spellbook.nextId then
-        Me.Profile.spellbook.nextId = 1
+        Me.Profile.spellbook.pages = { {} }
     end
 end
+
 
 -- Llamamos a la inicialización al cargar el archivo
 -- Me.Spellbook_Init()
@@ -38,9 +38,10 @@ end
 -- =========================================================================
 
 -- Crea un hechizo nuevo y lo guarda en la base de datos (sin ponerlo en la grid aún)
+
 function Me.Spellbook_CreateSpell(name, icon, desc)
-    local id = Me.Profile.spellbook.nextId
-    Me.Profile.spellbook.nextId = id + 1
+    local id = DiceMasterSpellDB.nextId
+    DiceMasterSpellDB.nextId = id + 1
 
     local spell = {
         id = id,
@@ -65,34 +66,42 @@ function Me.Spellbook_CreateSpell(name, icon, desc)
         effects = {}
     }
 
-    Me.Profile.spellbook[id] = spell
-    print("|cff00ff00[DiceMaster]|r Hechizo creado con ID:", id, "-", spell.name)
+    DiceMasterSpellDB.spells[id] = spell
+
+    print("|cff00ff00[DiceMaster]|r Hechizo creado en la biblioteca compartida:", id, "-", spell.name)
+
     return spell
 end
 
--- Obtiene un hechizo por su ID
+
+-- Obtiene un hechizo por su ID desde la biblioteca compartida.
 function Me.Spellbook_GetSpell(id)
-    return Me.Profile.spellbook[id]
+    return DiceMasterSpellDB.spells[id]
 end
 
--- Actualiza un hechizo existente
+-- Actualiza un hechizo existente en la biblioteca compartida.
 function Me.Spellbook_UpdateSpell(id, data)
-    if not Me.Profile.spellbook[id] then return false end
+    local spell = DiceMasterSpellDB.spells[id]
+    if not spell then return false end
+
     for k, v in pairs(data) do
-        Me.Profile.spellbook[id][k] = v
+        spell[k] = v
     end
-    print("|cff00ff00[DiceMaster]|r Hechizo actualizado:", Me.Profile.spellbook[id].name)
+
+    print("|cff00ff00[DiceMaster]|r Hechizo actualizado:", spell.name)
     return true
 end
 
--- Lista todos los hechizos en el chat
+-- Lista todos los hechizos de la biblioteca compartida.
 function Me.Spellbook_ListSpells()
-    print("|cff00ff00[DiceMaster]|r --- LISTA DE HECHIZOS ---")
-    for id, spell in pairs(Me.Profile.spellbook) do
+    print("|cff00ff00[DiceMaster]|r --- BIBLIOTECA DE HECHIZOS ---")
+
+    for id, spell in pairs(DiceMasterSpellDB.spells) do
         if type(spell) == "table" and spell.name then
             print("ID:", id, "| Nombre:", spell.name, "| Icono:", spell.icon)
         end
     end
+
     print("|cff00ff00[DiceMaster]|r -------------------------")
 end
 
@@ -142,70 +151,152 @@ function Me.Spellbook_ExportSpell(id)
     return base64
 end
 
--- Importa un hechizo desde Base64
+-- Importa un hechizo desde Base64 a la biblioteca compartida.
 function Me.Spellbook_ImportSpell(base64)
     if not base64 or base64 == "" then return false end
 
-    -- Decodificamos de Base64
+    -- Decodificamos de Base64.
     local decoded = Me:Decode(base64)
     if not decoded then
         print("|cffff0000[DiceMaster]|r Código inválido.")
         return false
     end
 
-    -- Deserializamos
+    -- Deserializamos.
     local success, spell = Me:Deserialize(decoded)
     if not success or type(spell) ~= "table" then
         print("|cffff0000[DiceMaster]|r Código inválido o corrupto.")
         return false
     end
 
-    -- Asignamos un nuevo ID para evitar conflictos
-    local newId = Me.Profile.spellbook.nextId
-    Me.Profile.spellbook.nextId = newId + 1
+    -- Asignamos un ID global único.
+    local newId = DiceMasterSpellDB.nextId
+    DiceMasterSpellDB.nextId = newId + 1
     spell.id = newId
 
-    -- Guardamos
-    Me.Profile.spellbook[newId] = spell
-    print("|cff00ff00[DiceMaster]|r Hechizo importado: " .. (spell.name or "Desconocido") .. " (ID: " .. newId .. ")")
+    -- Guardamos en la biblioteca compartida.
+    DiceMasterSpellDB.spells[newId] = spell
+
+    print("|cff00ff00[DiceMaster]|r Hechizo importado a la biblioteca compartida: "
+        .. (spell.name or "Desconocido") .. " (ID: " .. newId .. ")")
+
     return true
 end
 
 
--- Borra un hechizo de la base de datos y de cualquier página
+-- Borra un hechizo de la biblioteca compartida y de las páginas de todos los perfiles.
 function Me.Spellbook_DeleteSpell(id)
-    if not Me.Profile.spellbook[id] then return false end
+    local spell = DiceMasterSpellDB.spells[id]
+    if not spell then return false end
 
-    local name = Me.Profile.spellbook[id].name
-    Me.Profile.spellbook[id] = nil
+    local name = spell.name or "Desconocido"
 
-    -- Eliminar de todas las páginas del libro
-    for pageIndex, page in ipairs(Me.Profile.spellbook.pages) do
-        for slotIndex, slotId in pairs(page) do
-            if slotId == id then
-                page[slotIndex] = nil
+    -- Eliminar la definición de la biblioteca compartida.
+    DiceMasterSpellDB.spells[id] = nil
+
+    -- Eliminar sus referencias de las páginas de todos los perfiles.
+    if Me.db and Me.db.profiles then
+        for profileName, profileData in pairs(Me.db.profiles) do
+            local spellbook = profileData.spellbook
+
+            if spellbook and spellbook.pages then
+                for _, page in ipairs(spellbook.pages) do
+                    for slotIndex, slotId in pairs(page) do
+                        if slotId == id then
+                            page[slotIndex] = nil
+                        end
+                    end
+                end
             end
         end
     end
 
-    -- Comprobar si todavía quedan hechizos guardados
-    local remaining = 0
-
-    for key, spell in pairs(Me.Profile.spellbook) do
-        if type(key) == "number" and type(spell) == "table" then
-            remaining = remaining + 1
-        end
-    end
-
-    -- Reiniciar el contador si la biblioteca está vacía
-    if remaining == 0 then
-        Me.Profile.spellbook.nextId = 1
-    end
-
-    print("|cff00ff00[DiceMaster]|r Hechizo eliminado:", name)
+    print("|cff00ff00[DiceMaster]|r Hechizo eliminado de la biblioteca compartida:", name)
     return true
 end
 
+-- =========================================================================
+-- MENÚ CONTEXTUAL DEL SELECTOR DE HECHIZOS
+-- =========================================================================
+
+StaticPopupDialogs["DICEMASTER4_DELETESPELL"] = {
+    text = "¿Seguro que quieres eliminar el hechizo \"%s\" de la biblioteca compartida?\n\nEsta acción también lo quitará de todos los libros de hechizos.",
+    button1 = YES,
+    button2 = NO,
+    OnAccept = function(self, data)
+        if Me.Spellbook_DeleteSpell(data) then
+            Me.SpellbookPicker_BuildList()
+            Me.SpellbookPicker_RefreshScroll(true)
+            Me.SpellbookPicker_RefreshGrid()
+            Me.Spellbook_UpdateGrid()
+        end
+    end,
+    timeout = 0,
+    whileDead = true,
+    hideOnEscape = true,
+    preferredIndex = 3,
+}
+
+function Me.SpellbookPicker_ShowContextMenu(button)
+    if not button or not button.spellID then return end
+
+    local spellID = button.spellID
+    local spell = Me.Spellbook_GetSpell(spellID)
+
+    if not spell then return end
+
+    local menu = {
+        {
+            text = spell.name or "Hechizo sin nombre",
+            isTitle = true,
+            notCheckable = true,
+        },
+        {
+            text = "Editar hechizo",
+            notCheckable = true,
+            func = function()
+                Me.SpellEditor_Open(spellID)
+            end,
+        },
+        {
+            text = "Eliminar de la biblioteca",
+            notCheckable = true,
+            func = function()
+                StaticPopup_Show(
+                    "DICEMASTER4_DELETESPELL",
+                    spell.name or "Hechizo sin nombre",
+                    nil,
+                    spellID
+                )
+            end,
+        },
+    }
+
+    local menuFrame = _G["DiceMasterSpellPickerMenu"]
+
+    if not menuFrame then
+        menuFrame = CreateFrame(
+            "Frame",
+            "DiceMasterSpellPickerMenu",
+            UIParent,
+            "UIDropDownMenuTemplate"
+        )
+    end
+
+    UIDropDownMenu_Initialize(menuFrame, function(self, level)
+        for _, item in ipairs(menu) do
+            local info = UIDropDownMenu_CreateInfo()
+
+            for key, value in pairs(item) do
+                info[key] = value
+            end
+
+            UIDropDownMenu_AddButton(info, level)
+        end
+    end, "MENU")
+
+    ToggleDropDownMenu(1, nil, menuFrame, "cursor", 0, 0)
+end
 
 -- =========================================================================
 -- 4. COMANDOS DE CHAT PARA PRUEBAS
@@ -215,56 +306,68 @@ SLASH_DMSPELL1 = "/dmspell"
 SlashCmdList["DMSPELL"] = function(msg)
     local cmd, rest = msg:match("^(%S*)%s*(.*)$")
     rest = rest or ""
-    
+
     if cmd == "create" then
         local spellName = rest ~= "" and rest or "Nuevo Hechizo"
         Me.Spellbook_CreateSpell(spellName, nil, "Hechizo de prueba")
-        
+
     elseif cmd == "list" then
-        -- MEJORA: Ahora muestra los IDs junto a los nombres
-        print("|cffffd100--- Hechizos en la Base de Datos ---|r")
-        if Me.Profile.spellbook then
-            for id, spell in pairs(Me.Profile.spellbook) do
-                if type(id) == "number" and type(spell) == "table" then
-                    print("|cff00ff00ID " .. id .. ":|r " .. (spell.name or "Sin nombre"))
-                end
+        print("|cffffd100--- Hechizos en la Biblioteca Compartida ---|r")
+
+        local found = false
+
+        for id, spell in pairs(DiceMasterSpellDB.spells) do
+            if type(spell) == "table" then
+                print("|cff00ff00ID " .. id .. ":|r " .. (spell.name or "Sin nombre"))
+                found = true
             end
-        else
-            print("No hay hechizos en la base de datos.")
+        end
+
+        if not found then
+            print("No hay hechizos en la biblioteca.")
         end
 
     elseif cmd == "add" then
-        -- NUEVO: Añade un hechizo al primer slot libre buscando por nombre
         local spellName = rest
+
         if spellName == "" then
             print("|cffff0000[DiceMaster]|r Uso: /dmspell add <Nombre del Hechizo>")
             return
         end
 
-        -- Buscar el ID del hechizo por nombre
+        -- Buscar el hechizo en la biblioteca compartida.
         local foundID = nil
-        if Me.Profile.spellbook then
-            for id, spell in pairs(Me.Profile.spellbook) do
-                if type(id) == "number" and type(spell) == "table" and string.lower(spell.name) == string.lower(spellName) then
-                    foundID = id
-                    break
-                end
+
+        for id, spell in pairs(DiceMasterSpellDB.spells) do
+            if type(spell) == "table"
+                and type(spell.name) == "string"
+                and string.lower(spell.name) == string.lower(spellName) then
+                foundID = id
+                break
             end
         end
 
         if foundID then
-            -- Encontrar el primer slot vacío en la página actual
+            -- Obtener las páginas del perfil activo.
+            Me.Profile.spellbook = Me.Profile.spellbook or {}
             Me.Profile.spellbook.pages = Me.Profile.spellbook.pages or { {} }
+
             local pageIndex = Me.Spellbook_CurrentPage or 1
             Me.Profile.spellbook.pages[pageIndex] = Me.Profile.spellbook.pages[pageIndex] or {}
+
             local page = Me.Profile.spellbook.pages[pageIndex]
-            
             local slotFound = false
+
+            -- Buscar el primer espacio libre.
             for i = 1, 42 do
                 if not page[i] then
                     page[i] = foundID
                     slotFound = true
-                    print("|cff00ff00[DiceMaster]|r Hechizo '" .. spellName .. "' añadido al slot " .. i .. " de la página " .. pageIndex .. ".")
+
+                    print("|cff00ff00[DiceMaster]|r Hechizo '" .. spellName
+                        .. "' añadido al slot " .. i
+                        .. " de la página " .. pageIndex .. ".")
+
                     break
                 end
             end
@@ -272,7 +375,9 @@ SlashCmdList["DMSPELL"] = function(msg)
             if not slotFound then
                 print("|cffff0000[DiceMaster]|r La página " .. pageIndex .. " está llena.")
             else
-                if Me.Spellbook_UpdateGrid then Me.Spellbook_UpdateGrid() end
+                if Me.Spellbook_UpdateGrid then
+                    Me.Spellbook_UpdateGrid()
+                end
             end
         else
             print("|cffff0000[DiceMaster]|r No se encontró ningún hechizo con el nombre: " .. spellName)
@@ -280,52 +385,61 @@ SlashCmdList["DMSPELL"] = function(msg)
 
     elseif cmd == "delete" then
         local id = tonumber(rest)
-        if id then Me.Spellbook_DeleteSpell(id) end
-        
+        if id then
+            Me.Spellbook_DeleteSpell(id)
+        end
+
     elseif cmd == "addpage" then
         Me.Spellbook_AddPage()
-        
+
     elseif cmd == "export" then
         local id = tonumber(rest)
-        if id then Me.Spellbook_ExportSpell(id) end
-        
-    elseif cmd == "import" then
-        if rest ~= "" then Me.Spellbook_ImportSpell(rest) end
-        
-    elseif cmd == "resetids" then
-        local maxId = 0
-        for id, _ in pairs(Me.Profile.spellbook) do
-            if type(id) == "number" and id > maxId then
-                maxId = id
-            end
+        if id then
+            Me.Spellbook_ExportSpell(id)
         end
-        Me.Profile.spellbook.nextId = maxId + 1
-        print("|cff00ff00[DiceMaster]|r Contador de IDs reseteado. Próximo ID:", Me.Profile.spellbook.nextId)
-        
+
+    elseif cmd == "import" then
+        if rest ~= "" then
+            Me.Spellbook_ImportSpell(rest)
+        end
+
+    elseif cmd == "resetids" then
+        print("|cffff0000[DiceMaster]|r Este comando está deshabilitado.")
+        print("Los IDs son globales y no deben renumerarse porque las páginas de los perfiles los utilizan.")
+
     elseif cmd == "wipe" then
-        Me.Profile.spellbook = { pages = { {} }, nextId = 1 }
-        print("|cff00ff00[DiceMaster]|r Base de datos de hechizos borrada. Contador reiniciado.")
-        
+        -- Vaciar únicamente las páginas del perfil activo.
+        Me.Profile.spellbook = Me.Profile.spellbook or {}
+        Me.Profile.spellbook.pages = { {} }
+        Me.Spellbook_CurrentPage = 1
+
+        print("|cff00ff00[DiceMaster]|r Páginas del libro del perfil actual vaciadas. La biblioteca compartida se conserva.")
+
+        if Me.Spellbook_UpdateGrid then
+            Me.Spellbook_UpdateGrid()
+        end
+
     elseif cmd == "setslot" then
         local page, slot, id = rest:match("^(%d+)%s+(%d+)%s+(%d+)$")
+
         if page and slot and id then
             Me.Spellbook_SetSlot(tonumber(page), tonumber(slot), tonumber(id))
             print("|cff00ff00[DiceMaster]|r Hechizo " .. id .. " colocado en página " .. page .. ", slot " .. slot)
         else
             print("Uso: /dmspell setslot <pagina> <slot> <id>")
         end
+
     else
         print("|cff00ff00[DiceMaster]|r Comandos disponibles:")
         print("  /dmspell create <nombre> - Crea un hechizo nuevo")
-        print("  /dmspell list - Muestra todos los hechizos y sus IDs")
-        print("  /dmspell add <nombre> - Añade un hechizo al primer slot libre")
+        print("  /dmspell list - Muestra todos los hechizos de la biblioteca")
+        print("  /dmspell add <nombre> - Añade un hechizo a la página actual")
         print("  /dmspell setslot <pagina> <slot> <id> - Coloca un hechizo en un slot específico")
-        print("  /dmspell delete <id> - Borra un hechizo")
+        print("  /dmspell delete <id> - Borra un hechizo de la biblioteca compartida")
         print("  /dmspell addpage - Añade una página nueva")
         print("  /dmspell export <id>")
         print("  /dmspell import <codigo_base64>")
-        print("  /dmspell resetids")
-        print("  /dmspell wipe")
+        print("  /dmspell wipe - Vacía las páginas del perfil actual")
     end
 end
 
@@ -450,126 +564,154 @@ end
 -------------------------------------------------------------------------------
 -- LANZAMIENTO DE HECHIZOS (Conectado a StatsFrame y Dice.lua)
 -------------------------------------------------------------------------------
-function Me.Spellbook_CastSpell( spellID, targetName )
-    local spell = Me.Spellbook_GetSpell( spellID )
-    if not spell then return end
 
-    -- 1. COMPROBAR MANÁ
+-- =========================================================================
+-- COMPROBAR Y CONSUMIR MANÁ
+-- =========================================================================
+
+function Me.Spellbook_CheckMana(spellID)
+    local spell = Me.Spellbook_GetSpell(spellID)
+    if not spell then return false end
+
     local manaCost = tonumber(spell.manaCost) or 0
     local currentMana = Me.Profile.mana or 0
+
     if manaCost > 0 and currentMana < manaCost then
-        UIErrorsFrame:AddMessage( "No tienes suficiente maná para lanzar " .. spell.name, 1.0, 0.0, 0.0 )
-        return
+        UIErrorsFrame:AddMessage(
+            "No tienes suficiente maná para lanzar " .. spell.name,
+            1.0, 0.0, 0.0
+        )
+        return false
     end
 
-    -- 2. CONSUMIR RECURSOS
-    if manaCost > 0 then Me.ModMana(-manaCost) end
+    if manaCost > 0 then
+        Me.ModMana(-manaCost)
+    end
 
-    -- 1. TIRADA DE ACIERTO (HIT ROLL)
-    local hitRollString = "1d20"
-    local statName = spell.hitRollStat or "none"
-    local statBonus = 0
-    
-    if statName ~= "none" and Me.Profile.skills then
-        for _, skill in ipairs(Me.Profile.skills) do
-            if skill.name == statName and skill.type ~= "header" then
-                statBonus = (tonumber(skill.rank) or 0) + (tonumber(skill.tempRank) or 0)
-                break
+    return true
+end
+
+
+-- =========================================================================
+-- PRUEBA DE LANZAMIENTO (1 CLIC)
+-- =========================================================================
+
+function Me.Spellbook_CastSpell(spellID)
+    local spell = Me.Spellbook_GetSpell(spellID)
+    if not spell then return end
+
+
+        local hitRollString = "1d20"
+        local statName = spell.hitRollStat or "none"
+        local statBonus = 0
+
+        if statName ~= "none" and Me.Profile.skills then
+            for _, skill in ipairs(Me.Profile.skills) do
+                if skill.name == statName and skill.type ~= "header" then
+                    statBonus = Me.GetModifiersFromSkillGUID(skill.guid, true)
+                    break
+                end
             end
         end
-    end
-    
-    if statBonus > 0 then
-        hitRollString = "1d20+" .. statBonus
-    end
-    
-    -- Lanzamos la tirada de acierto
-    Me.Roll(hitRollString, "Prueba de " .. spell.name)
 
-    -- 3. CALCULAR TIRADA DE DAÑO/SANACIÓN
-    local diceToRoll = "1d6" -- Valor por defecto
-    local modifier = 0       -- Valor por defecto
+        if statBonus > 0 then
+            hitRollString = hitRollString .. "+" .. statBonus
+        end
+
+        Me.Roll(hitRollString, "Prueba de " .. spell.name)
+
+end
+
+
+-- =========================================================================
+-- TIRADA DE DAÑO / SANACIÓN (DOBLE CLIC)
+-- =========================================================================
+
+function Me.Spellbook_RollEffect(spellID)
+    local spell = Me.Spellbook_GetSpell(spellID)
+    if not spell then return end
+
+    local diceToRoll = "1d6"
+    local modifier = 0
     local statBonus = 0
-    
-    -- Comprobar si es una tirada de hechizo (usa los campos del editor)
-    if spell.rollType == "spell_damage" or spell.rollType == "spell_healing" then
-        -- Usamos lo que el jugador escribió en el editor
+    local rollType = spell.rollType or ""
+
+    -- Daño o sanación de hechizo
+    if rollType == "spell_damage" or rollType == "spell_healing" then
         diceToRoll = spell.rollDice or "1d6"
         modifier = tonumber(spell.rollMod) or 0
-        
-        if spell.rollType == "spell_damage" then
+
+        if rollType == "spell_damage" then
             statBonus = Me.Profile.spellDamage or 0
         else
             statBonus = Me.Profile.spellHealing or 0
         end
-        
-    -- Comprobar si es una tirada de arma (IGNORA el editor y busca en el StatsFrame)
-    elseif spell.rollType:find("weapon_") then
+
+    -- Daño de armas
+    elseif rollType:find("weapon_", 1, true) then
         local targetWeapon = nil
-        
-        -- Buscar el arma correspondiente en el perfil del jugador
+
         if Me.Profile.weapons then
             for _, w in ipairs(Me.Profile.weapons) do
-                if spell.rollType == "weapon_right" and w.rightHand then
-                    targetWeapon = w; break
-                elseif spell.rollType == "weapon_left" and w.leftHand then
-                    targetWeapon = w; break
-                elseif spell.rollType == "weapon_twohand" and w.twoHands then
-                    targetWeapon = w; break
-                elseif spell.rollType == "weapon_dual" and w.rightHand and w.leftHand then
-                    -- Lógica para armas dobles (podrías sumar ambas)
-                    targetWeapon = w; break 
+                if rollType == "weapon_right" and w.rightHand then
+                    targetWeapon = w
+                    break
+                elseif rollType == "weapon_left" and w.leftHand then
+                    targetWeapon = w
+                    break
+                elseif rollType == "weapon_twohand" and w.twoHands then
+                    targetWeapon = w
+                    break
+                elseif rollType == "weapon_dual" and w.rightHand and w.leftHand then
+                    targetWeapon = w
+                    break
                 end
             end
         end
-        
+
         if targetWeapon then
-            -- Extraemos el dado y el modificador del arma equipada
             diceToRoll = targetWeapon.roll or "1d6"
             modifier = tonumber(targetWeapon.damageMod) or 0
-            -- Opcional: Podrías sumar también el spellDamage aquí si quieres
-            -- statBonus = Me.Profile.spellDamage or 0 
         else
-            -- Si no se encuentra el arma, mostramos error o usamos 1d1 (golpe desarmado)
             print("|cffff0000[DiceMaster]|r No tienes el arma requerida equipada.")
-            diceToRoll = "1d1" 
+            diceToRoll = "1d1"
         end
     end
 
-    -- 4. GESTIONAR CARGAS (Nueva Lógica)
+    -- Gestionar cargas
     local charges = 0
+
     if spell.chargeType == "consume_mod" or spell.chargeType == "consume_dice" then
-        -- Asumiendo que las cargas actuales se guardan en el perfil
-        charges = Me.Profile.spellCharges or 0 
-        
+        charges = Me.Profile.spellCharges or 0
+
         if spell.chargeType == "consume_mod" then
             statBonus = statBonus + charges
         elseif spell.chargeType == "consume_dice" then
-            -- Convierte cargas en dados (ej: 3 cargas = 3d6)
-            diceToRoll = charges .. "d6" 
+            diceToRoll = charges .. "d6"
         end
-        Me.Profile.spellCharges = 0 -- Consumir todas las cargas
+
+        Me.Profile.spellCharges = 0
+
     elseif spell.chargeType == "gain1" then
         Me.Profile.spellCharges = (Me.Profile.spellCharges or 0) + 1
+
     elseif spell.chargeType == "gain2" then
         Me.Profile.spellCharges = (Me.Profile.spellCharges or 0) + 2
     end
 
-    -- 5. EJECUTAR TIRADA
+    -- Ejecutar tirada
     local finalMod = modifier + statBonus
     local rollString = diceToRoll
-    if finalMod > 0 then rollString = rollString .. "+" .. finalMod end
-    
-    -- Usamos el motor de Dice.lua
-    Me.Roll( rollString, "Daño de: " .. spell.name )
 
-    -- 6. MENSAJE
-    local msg = string.format( "|cff00ff00%s|r lanza |cffffd100%s|r.", Me.GetPlayerFullName(), spell.name )
-    if targetName then msg = string.format( "|cff00ff00%s|r lanza |cffffd100%s|r contra %s.", Me.GetPlayerFullName(), spell.name, targetName ) end
-    SendChatMessage( msg, "SAY" )
-    
+    if finalMod > 0 then
+        rollString = rollString .. "+" .. finalMod
+    end
+
+    Me.Roll(rollString, "Daño de " .. spell.name)
+
     Me.Spellbook_Update()
 end
+
 
 -- Función para llenar el menú con los hechizos de la BD
 local function InitSpellAssignMenu(dropdown, slotIndex)
@@ -590,18 +732,28 @@ local function InitSpellAssignMenu(dropdown, slotIndex)
     UIDropDownMenu_AddButton(info)
 
     -- Listar todos los hechizos de la base de datos
-    if Me.Profile.spells then
-        for spellID, spell in pairs(Me.Profile.spells) do
+    -- Mostrar los hechizos de la biblioteca compartida.
+    for spellID, spell in pairs(DiceMasterSpellDB.spells) do
+        if type(spell) == "table" then
             info = UIDropDownMenu_CreateInfo()
-            info.text = spell.name
+            info.text = spell.name or "Hechizo sin nombre"
             info.icon = spell.icon
+
             info.func = function()
-                -- Asignar este hechizo al slot
-                Me.Profile.spellbook.pages[Me.Spellbook_CurrentPage] = Me.Profile.spellbook.pages[Me.Spellbook_CurrentPage] or {}
-                Me.Profile.spellbook.pages[Me.Spellbook_CurrentPage][slotIndex] = spellID
-                Me.Spellbook_UpdateGrid() -- Actualizar la rejilla visualmente
-                print("|cff00ff00[DiceMaster]|r " .. spell.name .. " asignado al slot " .. slotIndex)
+                -- Asegurar que existen las páginas del perfil.
+                Me.Profile.spellbook.pages = Me.Profile.spellbook.pages or { {} }
+
+                local currentPage = Me.Spellbook_CurrentPage or 1
+                Me.Profile.spellbook.pages[currentPage] = Me.Profile.spellbook.pages[currentPage] or {}
+
+                -- Asignar el ID global al slot seleccionado.
+                Me.Profile.spellbook.pages[currentPage][slotIndex] = spellID
+
+                Me.Spellbook_UpdateGrid()
+
+                print("|cff00ff00[DiceMaster]|r " .. info.text .. " asignado al slot " .. slotIndex)
             end
+
             UIDropDownMenu_AddButton(info)
         end
     end
@@ -615,40 +767,123 @@ local SpellbookContextMenu = CreateFrame(
 )
 
 -- Función para actualizar la rejilla visual (llámala al abrir el libro o cambiar de página)
+
 function Me.Spellbook_UpdateGrid()
     local frame = DiceMasterSpellbookFrame
     if not frame or not frame.grid then return end
 
-    -- Limpiar botones anteriores
-    if frame.grid.buttons then
-        for _, btn in ipairs(frame.grid.buttons) do btn:Hide() end
-    end
-    frame.grid.buttons = {}
+    -- Conservar los botones existentes
+    frame.grid.buttons = frame.grid.buttons or {}
+    local buttons = frame.grid.buttons
 
-    local page = Me.Profile.spellbook.pages[Me.Spellbook_CurrentPage or 1] or {}
-    
+    local pageNumber = Me.Spellbook_CurrentPage or 1
+    local page = Me.Profile.spellbook.pages[pageNumber]
+
+    if not page then
+        page = {}
+        Me.Profile.spellbook.pages[pageNumber] = page
+    end
+
     local columns = 6
-    local rows = 7
 
     for i = 1, 42 do
         local spellID = page[i]
-        
-        -- Crear el botón (aunque esté vacío)
-        local btn = frame.grid.buttons[i]
+        local btn = buttons[i]
+
+        -- Crear el botón solamente si todavía no existe
         if not btn then
             btn = CreateFrame("Button", nil, frame.grid)
-            btn:SetSize(32, 32)
+            btn:SetSize(37, 37)
             btn.slotIndex = i
             btn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-            btn:SetPoint("TOPLEFT", ((i-1)%columns) * 38, -math.floor((i-1)/columns) * 38)
-            
-            
-            btn.icon = btn:CreateTexture(nil, "ARTWORK")
-            btn.icon:SetAllPoints()
-            
+            btn:RegisterForDrag("LeftButton")
+
+            local gridWidth = frame.grid:GetWidth()
+            local totalWidth = columns * 38
+            local startX = (gridWidth - totalWidth) / 2
+
+            btn:SetPoint(
+                "TOPLEFT",
+                frame.grid,
+                "TOPLEFT",
+                startX + ((i - 1) % columns) * 38,
+                -math.floor((i - 1) / columns) * 38
+            )
+
+            -- Texturas de la casilla
+            btn:SetNormalTexture("Interface\\Buttons\\UI-Quickslot")
+            btn:SetPushedTexture("Interface\\Buttons\\UI-Quickslot-Depress")
             btn:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
-            
-            -- Script para lanzar el hechizo
+
+            -- Ampliar el fondo de la casilla
+            local normalTexture = btn:GetNormalTexture()
+            if normalTexture then
+                normalTexture:ClearAllPoints()
+                normalTexture:SetPoint("TOPLEFT", -4, 4)
+                normalTexture:SetPoint("BOTTOMRIGHT", 4, -4)
+            end
+
+            -- Icono del hechizo
+            btn.icon = btn:CreateTexture(nil, "ARTWORK")
+            btn.icon:SetPoint("TOPLEFT", 3, -3)
+            btn.icon:SetPoint("BOTTOMRIGHT", -3, 3)
+
+           -- Arrastrar hechizos entre casillas
+            btn:RegisterForDrag("LeftButton")
+            btn:SetMovable(true)
+
+            btn:SetScript("OnDragStart", function(self)
+                if not self.spellID then return end
+
+                Me.Spellbook_DraggedSlot = self.slotIndex
+                
+
+                -- Sonido al coger el hechizo
+                PlaySound(SOUNDKIT.UI_CURSOR_PICKUP_OBJECT)
+            end)
+
+            btn:SetScript("OnDragStop", function(self)
+                self:SetAlpha(1)
+
+                local sourceSlot = Me.Spellbook_DraggedSlot
+                Me.Spellbook_DraggedSlot = nil
+
+                if not sourceSlot then return end
+
+                -- Obtener el botón situado bajo el cursor
+                local focus
+
+                if GetMouseFoci then
+                    local foci = GetMouseFoci()
+                    focus = foci and foci[1]
+                elseif GetMouseFocus then
+                    focus = GetMouseFocus()
+                end
+
+                -- Buscar la casilla receptora
+                while focus and not focus.slotIndex do
+                    focus = focus:GetParent()
+                end
+
+                if not focus then return end
+
+                local targetSlot = focus.slotIndex
+
+                if targetSlot == sourceSlot then return end
+
+                local currentPage = Me.Profile.spellbook.pages[Me.Spellbook_CurrentPage or 1]
+                if not currentPage then return end
+
+                -- Intercambiar posiciones
+                currentPage[sourceSlot], currentPage[targetSlot] =
+                    currentPage[targetSlot], currentPage[sourceSlot]
+
+                -- Sonido de movimiento de hechizo
+                    PlaySound(SOUNDKIT.IG_ABILITY_ICON_DROP)    
+                Me.Spellbook_UpdateGrid()
+            end)
+
+            -- Clic derecho: menú contextual
             btn:SetScript("OnClick", function(self, mouseButton)
                 if not self.spellID then return end
 
@@ -670,9 +905,9 @@ function Me.Spellbook_UpdateGrid()
                             text = "Quitar del libro",
                             notCheckable = true,
                             func = function()
-                                local page = Me.Profile.spellbook.pages[Me.Spellbook_CurrentPage]
-                                if page then
-                                    page[self.slotIndex] = nil
+                                local currentPage = Me.Profile.spellbook.pages[Me.Spellbook_CurrentPage]
+                                if currentPage then
+                                    currentPage[self.slotIndex] = nil
                                 end
                                 Me.Spellbook_UpdateGrid()
                             end,
@@ -682,7 +917,6 @@ function Me.Spellbook_UpdateGrid()
                     UIDropDownMenu_Initialize(SpellbookContextMenu, function(self, level)
                         for _, info in ipairs(menu) do
                             local entry = UIDropDownMenu_CreateInfo()
-
                             entry.text = info.text
                             entry.isTitle = info.isTitle
                             entry.notCheckable = true
@@ -694,89 +928,68 @@ function Me.Spellbook_UpdateGrid()
 
                     ToggleDropDownMenu(1, nil, SpellbookContextMenu, "cursor", 0, 0)
                 else
-                    Me.Spellbook_CastSpell(self.spellID, UnitName("target"))
+                    -- Gestionar clic simple y doble clic
+                    if self.clickTimer then
+                        -- Segundo clic: cancelar prueba y ejecutar efecto
+                        self.clickTimer:Cancel()
+                        self.clickTimer = nil
+
+                        Me.Spellbook_RollEffect(self.spellID)
+
+                    else
+                        -- Primer clic: comprobar y consumir maná
+                        if not Me.Spellbook_CheckMana(self.spellID) then
+                            return
+                        end
+
+                        local spellID = self.spellID
+
+                        -- Esperar para comprobar si llega un segundo clic
+                        self.clickTimer = C_Timer.NewTimer(0.25, function()
+                            self.clickTimer = nil
+                            Me.Spellbook_CastSpell(spellID)
+                        end)
+                    end
                 end
             end)
-            
-            table.insert(frame.grid.buttons, btn)
+
+            buttons[i] = btn
         end
+
         btn:Show()
 
-        -- Si hay un hechizo en este slot, mostrar su icono
+        -- Actualizar contenido de la casilla
         if spellID then
             local spell = Me.Spellbook_GetSpell(spellID)
+
             if spell then
                 btn.spellID = spellID
                 btn.icon:SetTexture(spell.icon or "Interface/Icons/inv_misc_questionmark")
+
                 btn:SetScript("OnEnter", function(self)
                     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
                     GameTooltip:SetText(spell.name, 1, 1, 1)
                     GameTooltip:AddLine(spell.desc or "", 1, 0.82, 0, true)
                     GameTooltip:Show()
                 end)
-                btn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+                btn:SetScript("OnLeave", function()
+                    GameTooltip:Hide()
+                end)
             else
                 btn.spellID = nil
-                btn.icon:SetTexture("Interface/Icons/inv_misc_questionmark")
+                btn.icon:SetTexture(nil)
+                btn:SetScript("OnEnter", nil)
+                btn:SetScript("OnLeave", nil)
             end
         else
             btn.spellID = nil
-            btn.icon:SetTexture(nil) -- O una textura de slot vacío
+            btn.icon:SetTexture(nil)
+            btn:SetScript("OnEnter", nil)
+            btn:SetScript("OnLeave", nil)
         end
     end
 end
-
-
--- Añade un hechizo guardado a la página actual del libro
-function Me.SpellEditor_AddToSpellbook()
-    local spellID = Me.SpellEditor_EditingSpellID
-
-    -- Comprobar que el hechizo tiene un ID guardado
-    if not spellID or not Me.Spellbook_GetSpell(spellID) then
-        print("|cffff0000[DiceMaster]|r Primero debes guardar el hechizo.")
-        return
-    end
-
-    local spellbook = Me.Profile.spellbook
-    if not spellbook or not spellbook.pages then
-        print("|cffff0000[DiceMaster]|r No se ha encontrado el libro de conjuros.")
-        return
-    end
-
-    -- Obtener la página actual
-    local pageNumber = Me.Spellbook_CurrentPage or 1
-
-    if not spellbook.pages[pageNumber] then
-        spellbook.pages[pageNumber] = {}
-    end
-
-    local page = spellbook.pages[pageNumber]
-
-    -- Comprobar si el hechizo ya está en esta página
-    for i = 1, 42 do
-        if page[i] == spellID then
-            print("|cffff0000[DiceMaster]|r Este hechizo ya está en esta página.")
-            return
-        end
-    end
-
-    -- Buscar la primera casilla libre
-    for i = 1, 42 do
-        if not page[i] then
-            page[i] = spellID
-
-            Me.Spellbook_UpdateGrid()
-
-            print("|cff00ff00[DiceMaster]|r Hechizo añadido al libro.")
-            return
-        end
-    end
-
-    -- Si no hay casillas libres
-    print("|cffff0000[DiceMaster]|r Esta página del libro está llena.")
-end
-
-
 
 -------------------------------------------------------------------------------
 -- DICEMASTER: SELECTOR MULTIPLE DE HECHIZOS
@@ -827,22 +1040,26 @@ end
 -------------------------------------------------------------------------------
 
 local function SpellbookPicker_UpdateButton(button)
-    local spellID = button.spellID
+    local entry = button.entry
 
-    if not spellID then
+    if not entry then
         button:SetAlpha(1)
         SpellbookPicker_SetBorder(button, nil)
         return
     end
 
-    if pickerLocked[spellID] then
+    local spellKey = tostring(entry.id)
+
+    if pickerLocked[spellKey] then
         -- Ya está en la página: marcado y bloqueado.
         button:SetAlpha(0.45)
         SpellbookPicker_SetBorder(button, { 0.3, 0.8, 0.3 })
-    elseif pickerSelected[spellID] then
+
+    elseif pickerSelected[spellKey] then
         -- Seleccionado para añadir.
         button:SetAlpha(1)
         SpellbookPicker_SetBorder(button, { 1, 0.75, 0 })
+
     else
         button:SetAlpha(1)
         SpellbookPicker_SetBorder(button, nil)
@@ -853,37 +1070,86 @@ end
 -- Reconstruye la lista de hechizos disponibles.
 -------------------------------------------------------------------------------
 
-local function SpellbookPicker_BuildList()
+
+function Me.SpellbookPicker_BuildList()
     wipe(pickerSpells)
     wipe(pickerSelected)
     wipe(pickerLocked)
 
-    local spellbook = Me.Profile.spellbook
-    if not spellbook then return end
+    local currentSpellbook = Me.Profile.spellbook
 
-    -- Obtener los hechizos guardados, ignorando pages y nextId.
-    for key, spell in pairs(spellbook) do
-        if type(key) == "number" and type(spell) == "table" then
+    if not currentSpellbook then return end
+
+    -- Recorrer la biblioteca compartida.
+    for id, spell in pairs(DiceMasterSpellDB.spells) do
+        if type(spell) == "table" then
             table.insert(pickerSpells, {
-                id = key,
+                id = id,
                 data = spell,
             })
         end
     end
 
+    -- Ordenar por nombre y después por ID.
     table.sort(pickerSpells, function(a, b)
-        return a.id < b.id
+        local nameA = (a.data.name or ""):lower()
+        local nameB = (b.data.name or ""):lower()
+
+        if nameA == nameB then
+            return a.id < b.id
+        end
+
+        return nameA < nameB
     end)
 
-    -- Identificar los hechizos que ya están en la página actual.
+    -- Identificar hechizos que ya están en la página actual.
     local pageIndex = Me.Spellbook_CurrentPage or 1
-    local page = spellbook.pages and spellbook.pages[pageIndex] or {}
+    local page = currentSpellbook.pages
+        and currentSpellbook.pages[pageIndex] or {}
 
     for _, spellID in pairs(page) do
         if spellID then
-            pickerLocked[spellID] = true
+            pickerLocked[tostring(spellID)] = true
         end
     end
+end
+
+-- Filtra la biblioteca compartida por nombre.
+function Me.SpellbookPicker_SearchChanged(searchText)
+    searchText = (searchText or ""):lower()
+
+    -- Reconstruir la lista visible sin borrar las selecciones.
+    wipe(pickerSpells)
+
+    for id, spell in pairs(DiceMasterSpellDB.spells) do
+        if type(spell) == "table" then
+            local spellName = (spell.name or ""):lower()
+
+            -- Búsqueda parcial por nombre.
+            if searchText == "" or string.find(spellName, searchText, 1, true) then
+                table.insert(pickerSpells, {
+                    id = id,
+                    data = spell,
+                })
+            end
+        end
+    end
+
+    -- Mantener el orden alfabético.
+    table.sort(pickerSpells, function(a, b)
+        local nameA = (a.data.name or ""):lower()
+        local nameB = (b.data.name or ""):lower()
+
+        if nameA == nameB then
+            return a.id < b.id
+        end
+
+        return nameA < nameB
+    end)
+
+    -- Reiniciar el desplazamiento y actualizar la cuadrícula.
+    Me.SpellbookPicker_RefreshScroll(true)
+    Me.SpellbookPicker_RefreshGrid()
 end
 
 -------------------------------------------------------------------------------
@@ -898,6 +1164,7 @@ function Me.SpellbookPicker_RefreshGrid()
         local entry = pickerSpells[pickerOffset + i]
 
         if entry then
+            button.entry = entry
             button.spellID = entry.id
 
             local icon = entry.data.icon or "Interface/Icons/INV_Misc_QuestionMark"
@@ -911,6 +1178,7 @@ function Me.SpellbookPicker_RefreshGrid()
 
             SpellbookPicker_UpdateButton(button)
         else
+            button.entry = nil
             button.spellID = nil
 
             local texture = button:GetNormalTexture()
@@ -931,6 +1199,10 @@ end
 function Me.SpellbookPicker_RefreshScroll(reset)
     local frame = DiceMasterSpellbookPicker
     if not frame then return end
+
+        if reset then
+        pickerOffset = 0
+    end
 
     local maxOffset = math.max(0, math.ceil(
         (#pickerSpells - PICKER_SPELLS_PER_PAGE) / 7
@@ -961,15 +1233,17 @@ end
 -------------------------------------------------------------------------------
 
 function Me.SpellbookPicker_ToggleSelection(button)
-    local spellID = button.spellID
-    if not spellID then return end
+    local entry = button.entry
+    if not entry then return end
+
+    local spellKey = tostring(entry.id)
 
     -- No permitir seleccionar hechizos que ya están en esta página.
-    if pickerLocked[spellID] then
+    if pickerLocked[spellKey] then
         return
     end
 
-    pickerSelected[spellID] = not pickerSelected[spellID] or nil
+    pickerSelected[spellKey] = not pickerSelected[spellKey] or nil
 
     SpellbookPicker_UpdateButton(button)
     PlaySound(54129)
@@ -980,22 +1254,26 @@ end
 -------------------------------------------------------------------------------
 
 function Me.SpellbookPicker_ShowTooltip(button)
-    local spellID = button.spellID
-    if not spellID then return end
+    local entry = button.entry
+    if not entry then return end
 
-    local spell = Me.Spellbook_GetSpell(spellID)
+    local spell = entry.data
     if not spell then return end
+
+    local spellKey = tostring(entry.id)
 
     GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
     GameTooltip:AddLine(spell.name or "Hechizo sin nombre", 1, 0.82, 0)
+
+    GameTooltip:AddLine("ID: " .. entry.id, 0.7, 0.7, 0.7)
 
     if spell.desc and spell.desc ~= "" then
         GameTooltip:AddLine(spell.desc, 1, 1, 1, true)
     end
 
-    if pickerLocked[spellID] then
+    if pickerLocked[spellKey] then
         GameTooltip:AddLine("Ya está en esta página", 0.3, 1, 0.3)
-    elseif pickerSelected[spellID] then
+    elseif pickerSelected[spellKey] then
         GameTooltip:AddLine("Seleccionado", 1, 0.75, 0)
     end
 
@@ -1019,7 +1297,14 @@ function Me.SpellbookPicker_Open()
         return
     end
 
-    SpellbookPicker_BuildList()
+    -- Limpiar el buscador al abrir.
+    if frame.searchBox then
+        frame.searchBox:SetText("")
+        frame.searchBox:ClearFocus()
+    end
+
+    -- Cargar nuevamente toda la biblioteca.
+    Me.SpellbookPicker_BuildList()
 
     pickerOffset = 0
 
@@ -1045,9 +1330,12 @@ end
 -- Confirmar y añadir los hechizos seleccionados.
 -------------------------------------------------------------------------------
 
+
 function Me.SpellbookPicker_Confirm()
     local spellbook = Me.Profile and Me.Profile.spellbook
-    if not spellbook or not spellbook.pages then return end
+    if not spellbook then return end
+
+    spellbook.pages = spellbook.pages or { {} }
 
     local pageIndex = Me.Spellbook_CurrentPage or 1
     local page = spellbook.pages[pageIndex]
@@ -1060,30 +1348,35 @@ function Me.SpellbookPicker_Confirm()
     local added = 0
     local remaining = 0
 
-    -- Recorrer la lista ordenada para mantener un orden estable.
+    -- Recorrer la lista ordenada de hechizos.
     for _, entry in ipairs(pickerSpells) do
-        local spellID = entry.id
+        local spellKey = tostring(entry.id)
 
-        if pickerSelected[spellID] and not pickerLocked[spellID] then
-            local freeSlot
+        if pickerSelected[spellKey] and not pickerLocked[spellKey] then
+            -- Comprobar que el hechizo sigue existiendo.
+            if DiceMasterSpellDB.spells[entry.id] then
+                local freeSlot
 
-            for slot = 1, 42 do
-                if page[slot] == nil then
-                    freeSlot = slot
-                    break
+                -- Buscar el primer espacio libre.
+                for slot = 1, 42 do
+                    if page[slot] == nil then
+                        freeSlot = slot
+                        break
+                    end
                 end
-            end
 
-            if freeSlot then
-                page[freeSlot] = spellID
-                added = added + 1
-            else
-                remaining = remaining + 1
+                if freeSlot then
+                    -- Guardar únicamente el ID global.
+                    page[freeSlot] = entry.id
+                    added = added + 1
+                else
+                    remaining = remaining + 1
+                end
             end
         end
     end
 
-    -- Actualizar la cuadrícula del libro.
+    -- Actualizar la cuadrícula.
     if Me.Spellbook_Update then
         Me.Spellbook_Update()
     elseif Me.Spellbook_UpdateGrid then
@@ -1104,3 +1397,4 @@ function Me.SpellbookPicker_Confirm()
         print("|cffff9900[DiceMaster]|r No has seleccionado ningún hechizo.")
     end
 end
+

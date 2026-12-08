@@ -54,12 +54,10 @@ function Me.StatsFrame_Update()
     PlaceElement(generalFrame, 100)
 
     generalFrame:SetBackdrop({
-        bgFile = "Interface/Tooltips/UI-Tooltip-Background",
         edgeFile = "Interface/Tooltips/UI-Tooltip-Border",
-        tile = true, tileSize = 16, edgeSize = 12,
+        edgeSize = 12,
         insets = { left = 3, right = 3, top = 3, bottom = 3 },
     })
-    generalFrame:SetBackdropColor(0.05, 0.04, 0.03, 0.95)
     generalFrame:SetBackdropBorderColor(0.65, 0.48, 0.22, 1)
     table.insert(Me.StatsFrame_Buttons, generalFrame)
 
@@ -68,39 +66,55 @@ function Me.StatsFrame_Update()
     generalTitle:SetText("|cFFFFD100" .. L["GENERAL"] .. "|r")
 
 
-    local function CreateGeneralRow(labelText, baseValue, modValue, onSaveMod)
-        local row = CreateFrame("Frame", nil, generalFrame)
-        row:SetSize(270, 20)
 
-        local rowIndex = generalFrame.rowCount or 0
-        row:SetPoint("TOPLEFT", generalFrame, "TOPLEFT", 10, -30 - (rowIndex * 22))
-        generalFrame.rowCount = rowIndex + 1
+    local function CreateGeneralRow(labelText, baseValue, modValue, onSaveMod, onSaveBase)
+    local row = CreateFrame("Frame", nil, generalFrame)
+    row:SetSize(270, 20)
 
-        local label = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-        label:SetPoint("LEFT", 0, 0)
-        label:SetText(labelText)
+    local rowIndex = generalFrame.rowCount or 0
+    row:SetPoint("TOPLEFT", generalFrame, "TOPLEFT", 10, -30 - (rowIndex * 22))
+    generalFrame.rowCount = rowIndex + 1
 
-        local baseBox = CreateFrame("EditBox", nil, row, "InputBoxTemplate")
-        baseBox:SetAutoFocus(false)
-        baseBox:SetSize(30, 18)
-        baseBox:SetPoint("RIGHT", row, "RIGHT", -35, 0)
-        baseBox:SetText(baseValue or 10)
-        baseBox:SetTextColor(0.5, 0.5, 0.5)
-        baseBox:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+    local label = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    label:SetPoint("LEFT", 0, 0)
+    label:SetText(labelText)
 
-        local modBox = CreateFrame("EditBox", nil, row, "InputBoxTemplate")
-        modBox:SetAutoFocus(false)
-        modBox:SetSize(30, 18)
-        modBox:SetPoint("LEFT", baseBox, "RIGHT", 3, 0)
-        modBox:SetText(modValue or 0)
-        modBox:SetScript("OnEnterPressed", function(self)
-            local val = tonumber(self:GetText()) or 0
-            onSaveMod(val)
+    local baseBox = CreateFrame("EditBox", nil, row, "InputBoxTemplate")
+    baseBox:SetAutoFocus(false)
+    baseBox:SetSize(30, 18)
+    baseBox:SetPoint("RIGHT", row, "RIGHT", -35, 0)
+    baseBox:SetText(baseValue or 10)
+
+    if onSaveBase then
+        baseBox:SetTextColor(1, 1, 1)
+        baseBox:SetScript("OnEnterPressed", function(self)
+            local val = tonumber(self:GetText()) or baseValue
+            onSaveBase(val)
+            self:SetText(tostring(val))
             self:ClearFocus()
         end)
-
-        table.insert(Me.StatsFrame_Buttons, row)
+    else
+        baseBox:SetTextColor(0.5, 0.5, 0.5)
+        baseBox:SetScript("OnEnterPressed", function(self)
+            self:ClearFocus()
+        end)
     end
+
+    local modBox = CreateFrame("EditBox", nil, row, "InputBoxTemplate")
+    modBox:SetAutoFocus(false)
+    modBox:SetSize(30, 18)
+    modBox:SetPoint("LEFT", baseBox, "RIGHT", 3, 0)
+    modBox:SetText(modValue or 0)
+    modBox:SetScript("OnEnterPressed", function(self)
+        local val = tonumber(self:GetText()) or 0
+        onSaveMod(val)
+        self:SetText(tostring(val))
+        self:ClearFocus()
+    end)
+
+    table.insert(Me.StatsFrame_Buttons, row)
+end
+
 
     CreateGeneralRow(L["HEALTH"], Me.db.profile.healthMaxBase or 10, Me.db.profile.healthMod or 0,
         function(val)
@@ -121,7 +135,12 @@ function Me.StatsFrame_Update()
     )
 
     CreateGeneralRow(L["SPEED"], Me.db.profile.speed or 100, Me.db.profile.speedMod or 0,
-        function(val) Me.db.profile.speedMod = val end
+        function(val)
+            Me.db.profile.speedMod = val
+        end,
+        function(val)
+            Me.db.profile.speed = val
+        end
     )
 
 
@@ -153,12 +172,10 @@ function Me.StatsFrame_Update()
     local weaponsFrame = CreateFrame("Frame", nil, content, "BackdropTemplate")
     weaponsFrame:SetSize(280, 0)
     weaponsFrame:SetBackdrop({
-        bgFile = "Interface/Tooltips/UI-Tooltip-Background",
         edgeFile = "Interface/Tooltips/UI-Tooltip-Border",
-        tile = true, tileSize = 16, edgeSize = 12,
+        edgeSize = 12,
         insets = { left = 3, right = 3, top = 3, bottom = 3 },
     })
-    weaponsFrame:SetBackdropColor(0.05, 0.04, 0.03, 0.95)
     weaponsFrame:SetBackdropBorderColor(0.65, 0.48, 0.22, 1)
 
     local weaponsTitle = weaponsFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -317,8 +334,19 @@ function Me.StatsFrame_Update()
         rollHitBtn:SetPushedTexture("Interface/Buttons/UI-GroupLoot-Dice-Down")
         rollHitBtn:SetHighlightTexture("Interface/Buttons/UI-GroupLoot-Dice-Highlight", "ADD")
         rollHitBtn:SetScript("OnClick", function()
+
             local bonus = 0
             local statName = Me.Profile.weapons[weaponIndex].hitStat
+
+            if statName and statName ~= "none" and Me.Profile.skills then
+                for _, skill in ipairs(Me.Profile.skills) do
+                    if skill.name == statName and skill.type ~= "header" then
+                        bonus = Me.GetModifiersFromSkillGUID(skill.guid, true)
+                        break
+                    end
+                end
+            end
+
             if statName and statName ~= "none" and Me.Profile.skills then
                 for _, skill in ipairs(Me.Profile.skills) do
                     if skill.name == statName and skill.type ~= "header" then
@@ -331,7 +359,7 @@ function Me.StatsFrame_Update()
             local rollString = "1d20"
             if bonus > 0 then rollString = "1d20+" .. bonus end
             
-            Me.Roll(rollString, "Tirada " .. (Me.Profile.weapons[weaponIndex].typeName or "Arma") .. "")
+            Me.Roll(rollString, "Prueba de " .. (Me.Profile.weapons[weaponIndex].typeName or "Arma") .. "")
         end)
         rollHitBtn:SetScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -391,7 +419,7 @@ function Me.StatsFrame_Update()
                 dice = dice .. mod
             end
             
-            Me.Roll(dice, "Daño (" .. dmgType .. ")")
+            Me.Roll(dice, "Daño " .. dmgType .. "")
         end)
         rollDamageBtn:SetScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -434,12 +462,10 @@ function Me.StatsFrame_Update()
     modifiersFrame:SetSize(280, 76)
     PlaceElement(modifiersFrame, 76) 
     modifiersFrame:SetBackdrop({
-        bgFile = "Interface/Tooltips/UI-Tooltip-Background",
         edgeFile = "Interface/Tooltips/UI-Tooltip-Border",
-        tile = true, tileSize = 16, edgeSize = 12,
+        edgeSize = 12,
         insets = { left = 3, right = 3, top = 3, bottom = 3 },
     })
-    modifiersFrame:SetBackdropColor(0.05, 0.04, 0.03, 0.95)
     modifiersFrame:SetBackdropBorderColor(0.65, 0.48, 0.22, 1)
 
     local modifiersTitle = modifiersFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -485,12 +511,10 @@ function Me.StatsFrame_Update()
     -- Le sumamos 10 píxeles de margen extra.
     PlaceElement(resistancesFrame, 210) 
     resistancesFrame:SetBackdrop({
-        bgFile = "Interface/Tooltips/UI-Tooltip-Background",
         edgeFile = "Interface/Tooltips/UI-Tooltip-Border",
-        tile = true, tileSize = 16, edgeSize = 12,
+        edgeSize = 12,
         insets = { left = 3, right = 3, top = 3, bottom = 3 },
     })
-    resistancesFrame:SetBackdropColor(0.05, 0.04, 0.03, 0.95)
     resistancesFrame:SetBackdropBorderColor(0.65, 0.48, 0.22, 1)
 
     local resistancesTitle = resistancesFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -540,13 +564,10 @@ function Me.StatsFrame_Update()
     skillsFrame:SetSize(280, 100)
 
     skillsFrame:SetBackdrop({
-        bgFile = "Interface/Tooltips/UI-Tooltip-Background",
         edgeFile = "Interface/Tooltips/UI-Tooltip-Border",
-        tile = true, tileSize = 16, edgeSize = 12,
+        edgeSize = 12,
         insets = { left = 3, right = 3, top = 3, bottom = 3 },
     })
-
-    skillsFrame:SetBackdropColor(0.05, 0.04, 0.03, 0.95)
     skillsFrame:SetBackdropBorderColor(0.65, 0.48, 0.22, 1)
 
     local skillsTitle = skillsFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -580,12 +601,15 @@ function Me.StatsFrame_Update()
         else
             local label = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
             label:SetPoint("LEFT", 0, 0)
+
+            local effectiveRank = Me.GetModifiersFromSkillGUID(skill.guid, true)
             label:SetText(skill.name)
 
             local readOnlyBox = CreateFrame("EditBox", nil, row, "InputBoxTemplate")
             readOnlyBox:SetSize(25, 18)
             readOnlyBox:SetPoint("RIGHT", row, "RIGHT", -55, 0)
-            readOnlyBox:SetText(skill.rank or 0)
+            local effectiveRank = Me.GetModifiersFromSkillGUID(skill.guid, true)
+            readOnlyBox:SetText(effectiveRank)
             readOnlyBox:SetAutoFocus(false)
             readOnlyBox:SetEnabled(false)
             readOnlyBox:SetTextColor(0.5, 0.5, 0.5)

@@ -6,8 +6,15 @@
         <Size x="32" y="32"/>
         <HighlightTexture file="Interface/BUTTONS/ButtonHilight-Square" alphaMode="ADD"/>
         <Scripts>
+            <OnLoad>
+                self:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+            </OnLoad>
             <OnClick>
-                DiceMaster4.SpellbookPicker_ToggleSelection(self)
+                if button == "RightButton" then
+                    DiceMaster4.SpellbookPicker_ShowContextMenu(self)
+                else
+                    DiceMaster4.SpellbookPicker_ToggleSelection(self)
+                end
             </OnClick>
             <OnEnter>
                 DiceMaster4.SpellbookPicker_ShowTooltip(self)
@@ -42,7 +49,7 @@
                 for y = 0, 5 do
                     for x = 0, 6 do
                         local btn = CreateFrame("Button", nil, self.selectorFrame, "DiceMasterSpellbookPickerButton")
-                        btn:SetPoint("TOPLEFT", "DiceMasterSpellbookPickerInset", 32*x+5, -32*y-5)
+                        btn:SetPoint("TOPLEFT", "DiceMasterSpellbookPickerInset", 32*x+5, -32*y-35)
                         btn:SetSize(32, 32)
 
                         table.insert(self.icons, btn)
@@ -53,6 +60,27 @@
         </Scripts>
 
         <Frames>
+
+            <!-- Buscador de hechizos -->
+            <EditBox parentKey="searchBox" inherits="InputBoxTemplate" autoFocus="false">
+                <Size x="270" y="24"/>
+                <Anchors>
+                    <Anchor point="TOPLEFT" relativeTo="DiceMasterSpellbookPickerInset" relativePoint="TOPLEFT" x="10" y="-8"/>
+                </Anchors>
+                <Scripts>
+                    <OnLoad>
+                        self:SetAutoFocus(false)
+                        self:SetMaxLetters(50)
+                        self:SetTextInsets(6, 6, 0, 0)
+                    </OnLoad>
+                    <OnTextChanged>
+                        DiceMaster4.SpellbookPicker_SearchChanged(self:GetText())
+                    </OnTextChanged>
+                    <OnEscapePressed>
+                        self:ClearFocus()
+                    </OnEscapePressed>
+                </Scripts>
+            </EditBox>
 
             <!-- Zona de selección -->
             <Frame parentKey="selectorFrame">

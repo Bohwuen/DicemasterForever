@@ -1243,6 +1243,7 @@ end
 -------------------------------------------------------------------------------
 -- Return total modifiers value for a skill by GUID.
 --
+
 function Me.GetModifiersFromSkillGUID( guid, includeSelf )
 	if not guid then
 		return 0;
@@ -1250,36 +1251,47 @@ function Me.GetModifiersFromSkillGUID( guid, includeSelf )
 
 	local skill = Me.GetSkillByGUID( guid );
 
+	if not skill then
+		return 0;
+	end
+
 	-- Start with the value of the skill itself.
 	local modifiers = 0;
 
-	if skill and includeSelf then
-		modifiers = skill.rank;
+	if includeSelf then
+		modifiers = (tonumber(skill.rank) or 0)
+			+ (tonumber(skill.tempRank) or 0);
 	end
 
 	-- Find any buffs that are boosting this skill...
-	for i = 1,#Profile.buffsActive do
-		if Profile.buffsActive[i].skill and Profile.buffsActive[i].skill == skill.name then
-			modifiers = modifiers + ( Profile.buffsActive[i].skillRank * Profile.buffsActive[i].count );
+	for i = 1, #Profile.buffsActive do
+		if Profile.buffsActive[i].skill
+			and Profile.buffsActive[i].skill == skill.name then
+
+			modifiers = modifiers
+				+ ((tonumber(Profile.buffsActive[i].skillRank) or 0)
+				* (tonumber(Profile.buffsActive[i].count) or 0));
 		end
 	end
 
-	if not( skill and skill.skillModifiers ) then
+	if not skill.skillModifiers then
 		return modifiers;
 	end
-	
+
 	-- Grab values from skills in the modifiers table
-	-- by GUID
+	-- by GUID, including their temporary ranks.
 	for skillIndex = 1, #skill.skillModifiers do
 		for i = 1, #Me.Profile.skills do
 			if Me.Profile.skills[i].guid == skill.skillModifiers[skillIndex] then
-				modifiers = modifiers + Me.GetModifiersFromSkillGUID( Me.Profile.skills[i].guid, true )
+				modifiers = modifiers
+					+ Me.GetModifiersFromSkillGUID(Me.Profile.skills[i].guid, true);
 			end
 		end
 	end
-	
+
 	return modifiers;
 end
+
 
 -------------------------------------------------------------------------------
 -- When the dice button is right-clicked.
@@ -1536,6 +1548,9 @@ Me.frame:UnregisterAllEvents()
 
 function Me:OnEnable()
 	Me.SetupDB()
+	Me.SpellDB_Init()
+	Me.SpellDB_Migrate()
+	Me.SpellDB_CleanupOldData()
 	Me.MinimapButton_Init()
 	
 	-- Load settings and initialize stuff

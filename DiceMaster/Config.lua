@@ -1401,4 +1401,14 @@ function Me.ApplyConfig( onload )
 	Me.TraitEditor_UpdateInventory()
 	Me.ShopFrame_Update()	
 	Me.UpdatePanelTraits()
+	-- Actualizar el libro de hechizos del perfil activo.
+	if Me.Spellbook_Init then
+		Me.Spellbook_Init()
+	end
+
+	if Me.Spellbook_Update then
+		Me.Spellbook_Update()
+	elseif Me.Spellbook_UpdateGrid then
+		Me.Spellbook_UpdateGrid()
+	end
 end

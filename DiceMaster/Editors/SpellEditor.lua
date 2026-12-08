@@ -198,6 +198,19 @@ function Me.SpellEditor_Save()
     end
 
     Me.Spellbook_UpdateGrid()
+
+    -- Actualizar el Picker si permanece abierto.
+    if DiceMasterSpellbookPicker and DiceMasterSpellbookPicker:IsShown() then
+        local searchText = ""
+
+        if DiceMasterSpellbookPicker.searchBox then
+            searchText = DiceMasterSpellbookPicker.searchBox:GetText()
+        end
+
+        Me.SpellbookPicker_SearchChanged(searchText)
+    end
+
+    Me.SpellEditor_Close()
 end
 
 
