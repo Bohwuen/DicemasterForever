@@ -5,6 +5,21 @@
 local Me = DiceMaster4
 local L = LibStub("AceLocale-3.0"):GetLocale("DiceMaster")
 
+-- Función de encriptación local (copia exacta de Me.Encrypt)
+local function EncryptData(data)
+    local b = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+    return ((data:gsub('.', function(x) 
+        local r, b = '', x:byte()
+        for i = 8, 1, -1 do r = r .. (b % 2^i - b % 2^(i-1) > 0 and '1' or '0') end
+        return r;
+    end) .. '0000'):gsub('%d%d%d?%d?%d?%d?', function(x)
+        if (#x < 6) then return '' end
+        local c = 0
+        for i = 1, 6 do c = c + (x:sub(i, i) == '1' and 2^(6-i) or 0) end
+        return b:sub(c+1, c+1)
+    end) .. ({ '', '==', '=' })[#data % 3 + 1])
+end
+
 -- Estado del selector múltiple de hechizos
 local pickerOffset = 0
 local pickerSpells = {}
@@ -137,18 +152,35 @@ end
 function Me.Spellbook_ExportSpell(id)
     local spell = Me.Spellbook_GetSpell(id)
     if not spell then
-        print("|cffff0000[DiceMaster]|r Hechizo no encontrado.")
+        print("|cffff0000[DiceMaster]|r " .. L["Spell not found."])
         return
     end
 
-    -- Serializamos la tabla a string
-    local serialized = Me:Serialize(spell)
-    -- Codificamos a Base64
-    local base64 = Me:Encode(serialized)
+    -- Construir la tabla de exportación
+    local exportTable = {
+        name = spell.name,
+        school = spell.school,
+        desc = spell.desc,
+        icon = spell.icon,
+        castTime = spell.castTime,
+        range = spell.range,
+        cooldown = spell.cooldown,
+        manaCost = spell.manaCost,
+        chargeType = spell.chargeType,
+        rollType = spell.rollType,
+        rollDice = spell.rollDice,
+        rollMod = spell.rollMod,
+        hitRollStat = spell.hitRollStat,
+        damageType = spell.damageType
+    }
+
+    -- Serializar y encriptar
+    local serialized = Me:Serialize(exportTable)
+    local base64 = EncryptData(serialized)
     
-    print("|cff00ff00[DiceMaster]|r Código de exportación de '" .. spell.name .. "':")
-    print(base64)
-    return base64
+    -- Abrir el diálogo de exportación con el código
+    StaticPopup_Show("DICEMASTER4_EXPORTSPELL", spell.name, nil, base64)
+    
 end
 
 -- Importa un hechizo desde Base64 a la biblioteca compartida.
@@ -418,6 +450,9 @@ SlashCmdList["DMSPELL"] = function(msg)
         if Me.Spellbook_UpdateGrid then
             Me.Spellbook_UpdateGrid()
         end
+    
+    elseif cmd == "importdialog" then
+        StaticPopup_Show("DICEMASTER4_IMPORTSPELL")
 
     elseif cmd == "setslot" then
         local page, slot, id = rest:match("^(%d+)%s+(%d+)%s+(%d+)$")
@@ -430,16 +465,17 @@ SlashCmdList["DMSPELL"] = function(msg)
         end
 
     else
-        print("|cff00ff00[DiceMaster]|r Comandos disponibles:")
-        print("  /dmspell create <nombre> - Crea un hechizo nuevo")
-        print("  /dmspell list - Muestra todos los hechizos de la biblioteca")
-        print("  /dmspell add <nombre> - Añade un hechizo a la página actual")
-        print("  /dmspell setslot <pagina> <slot> <id> - Coloca un hechizo en un slot específico")
-        print("  /dmspell delete <id> - Borra un hechizo de la biblioteca compartida")
-        print("  /dmspell addpage - Añade una página nueva")
-        print("  /dmspell export <id>")
-        print("  /dmspell import <codigo_base64>")
-        print("  /dmspell wipe - Vacía las páginas del perfil actual")
+        print("|cff00ff00[DiceMaster]|r " .. L["Available commands:"])
+        print("  /dmspell create <name> - " .. L["Creates a new spell"])
+        print("  /dmspell list - " .. L["Lists all spells in the library"])
+        print("  /dmspell add <name> - " .. L["Adds a spell to the current page"])
+        print("  /dmspell setslot <page> <slot> <id> - " .. L["Sets a spell in a specific slot"])
+        print("  /dmspell delete <id> - " .. L["Deletes a spell from the library"])
+        print("  /dmspell addpage - " .. L["Adds a new page"])
+        print("  /dmspell export <id> - " .. L["Exports a spell to Base64"])
+        print("  /dmspell importdialog - " .. L["Opens the spell import dialog"])
+        print("  /dmspell import <code> - " .. L["Imports a spell from a Base64 code"])
+        print("  /dmspell wipe - " .. L["Clears the current profile's spell pages"])
     end
 end
 
@@ -887,6 +923,15 @@ function Me.Spellbook_UpdateGrid()
             btn:SetScript("OnClick", function(self, mouseButton)
                 if not self.spellID then return end
 
+                -- GUARDAR EL ID DEL HECHIZO SELECCIONADO
+                Me.Spellbook_SelectedSpellID = self.spellID
+
+                -- COMPROBAR SI ESTAMOS EN MODO EXPORTACIÓN
+                if Me.Spellbook_ExportMode and mouseButton == "LeftButton" then
+                    Me.Spellbook_HandleExportClick(self.spellID)
+                    return
+                end
+
                 if mouseButton == "RightButton" then
                     local menu = {
                         {
@@ -1052,7 +1097,7 @@ local function SpellbookPicker_UpdateButton(button)
 
     if pickerLocked[spellKey] then
         -- Ya está en la página: marcado y bloqueado.
-        button:SetAlpha(0.45)
+        button:SetAlpha(1)
         SpellbookPicker_SetBorder(button, { 0.3, 0.8, 0.3 })
 
     elseif pickerSelected[spellKey] then
@@ -1398,3 +1443,162 @@ function Me.SpellbookPicker_Confirm()
     end
 end
 
+-------------------------------------------------------------------------------
+-- DIÁLOGO DE IMPORTACIÓN DE HECHIZOS
+-------------------------------------------------------------------------------
+StaticPopupDialogs["DICEMASTER4_IMPORTSPELL"] = {
+    text = L["Paste a spell import code below and select 'Import'."],
+    button1 = L["Import"],
+    button2 = L["Cancel"],
+    OnShow = function (self, data)
+        self.EditBox:SetText("")
+        self.EditBox:SetFocus()
+    end,
+    OnAccept = function (self, data)
+        local importCode = self.EditBox:GetText()
+        if not importCode or importCode == "" then
+            UIErrorsFrame:AddMessage(L["Invalid import code."], 1.0, 0.0, 0.0)
+            return
+        end
+
+        -- 1. Desencriptar (Base64 -> String Lua)
+        local decoded = Me.Decrypt(importCode)
+        
+        -- 2. Evaluar el string Lua para obtener la tabla
+        T = nil
+        RunScript("T=" .. decoded)
+
+        -- 3. Verificar y guardar
+        if T and type(T) == "table" and T.name then
+            local newSpell = Me.Spellbook_CreateSpell(T.name, T.icon, T.desc)
+            if newSpell then
+                for k, v in pairs(T) do
+                    newSpell[k] = v
+                end
+                print("|cff00ff00[DiceMaster]|r " .. string.format(L["Spell '%s' imported successfully (ID: %d)."], T.name, newSpell.id))
+            end
+        else
+            UIErrorsFrame:AddMessage(L["Corrupt spell data. Unable to import code."], 1.0, 0.0, 0.0)
+        end
+    end,
+    hasEditBox = true,
+    timeout = 0,
+    whileDead = true,
+    hideOnEscape = true,
+    preferredIndex = 3,
+}
+
+-------------------------------------------------------------------------------
+-- DIÁLOGO DE EXPORTACIÓN DE HECHIZOS
+-------------------------------------------------------------------------------
+StaticPopupDialogs["DICEMASTER4_EXPORTSPELL"] = {
+    text = "Copia el código de exportación de '%s':",
+    button1 = "Copiar",
+    button2 = "Cerrar",
+    OnShow = function (self, data)
+        self.EditBox:SetText(data or "")
+        self.EditBox:HighlightText()
+        self.EditBox:SetFocus()
+    end,
+    OnAccept = function (self, data)
+        -- Al pulsar "Copiar", seleccionamos todo el texto del EditBox
+        self.EditBox:HighlightText()
+        self.EditBox:SetFocus()
+        print("|cff00ff00[DiceMaster]|r Código seleccionado. Pulsa Ctrl+C para copiarlo.")
+    end,
+    hasEditBox = true,
+    timeout = 0,
+    whileDead = true,
+    hideOnEscape = true,
+    preferredIndex = 3,
+}
+function Me.Spellbook_ExportSelectedSpell()
+    -- Obtenemos el ID del hechizo seleccionado actualmente en la rejilla
+    -- (Asumimos que guardas el ID del último hechizo clicado en una variable)
+    local selectedID = Me.Spellbook_SelectedSpellID
+    
+    if not selectedID then
+        print("|cffff0000[DiceMaster]|r " .. L["No spell selected. Click a spell in the book first."])
+        return
+    end
+
+    local spell = Me.Spellbook_GetSpell(selectedID)
+    if not spell then
+        print("|cffff0000[DiceMaster]|r " .. L["Spell not found."])
+        return
+    end
+
+    -- Construir la tabla de exportación
+    local exportTable = {
+        name = spell.name,
+        school = spell.school,
+        desc = spell.desc,
+        icon = spell.icon,
+        castTime = spell.castTime,
+        range = spell.range,
+        cooldown = spell.cooldown,
+        manaCost = spell.manaCost,
+        chargeType = spell.chargeType,
+        rollType = spell.rollType,
+        rollDice = spell.rollDice,
+        rollMod = spell.rollMod,
+        hitRollStat = spell.hitRollStat,
+        damageType = spell.damageType
+    }
+
+    -- Serializar y encriptar
+    local serialized = Me:Serialize(exportTable)
+    local base64 = Me.Encrypt(serialized)
+    
+    -- Mostrar en el chat
+    print("|cff00ff00[DiceMaster]|r " .. L["Export code for '%s':"]:format(spell.name))
+    print(base64)
+    print(L["Copy this code and paste it in the web."])
+end
+
+-------------------------------------------------------------------------------
+-- SISTEMA DE EXPORTACIÓN CON CURSOR
+-------------------------------------------------------------------------------
+
+-- Variable global para saber si estamos en modo exportación
+Me.Spellbook_ExportMode = false
+Me.Spellbook_ExportSpellID = nil
+
+-- Función para activar el modo exportación
+function Me.Spellbook_StartExportMode()
+    Me.Spellbook_ExportMode = true
+    Me.Spellbook_ExportSpellID = nil
+    
+    -- Cambiar el cursor a una varita o similar
+    SetCursor("CAST_CURSOR")
+    
+    -- Mostrar un mensaje en pantalla
+    UIErrorsFrame:AddMessage("Haz clic en un hechizo del libro para exportarlo.", 1.0, 1.0, 0.0, 3.0)
+    
+    print("|cff00ff00[DiceMaster]|r Modo exportación activado. Haz clic en un hechizo del libro.")
+end
+
+-- Función para desactivar el modo exportación
+function Me.Spellbook_StopExportMode()
+    Me.Spellbook_ExportMode = false
+    Me.Spellbook_ExportSpellID = nil
+    
+    -- Restaurar el cursor
+    ResetCursor()
+end
+
+-- Función que se llama cuando haces clic en un hechizo mientras estás en modo exportación
+function Me.Spellbook_HandleExportClick(spellID)
+    if not Me.Spellbook_ExportMode then return false end
+    
+    local spell = Me.Spellbook_GetSpell(spellID)
+    if not spell then return true end
+    
+    -- Generar el código
+    Me.Spellbook_ExportSpell(spellID)
+    
+    -- Desactivar el modo
+    Me.Spellbook_StopExportMode()
+    
+    return true
+end

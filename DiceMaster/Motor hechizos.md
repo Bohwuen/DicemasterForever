@@ -530,3 +530,148 @@ La prioridad es que los datos del personaje y los hechizos estén correctamente 
 
 **Estado general:** infraestructura de nombres y tiradas adaptada; biblioteca de hechizos y selector múltiple funcionales; editor de hechizos y hoja de personaje en desarrollo avanzado; motor de lanzamiento y SpellTracker pendientes.
 
+Proyecto DiceMaster: Forever
+Estado y registro de trabajo --- 8 de diciembre de 2026
+Este documento actualiza el estado del proyecto tomando como base el
+informe anterior (7 de diciembre de 2026) y añade las tareas de
+depuración realizadas el 8 de diciembre.
+1. Objetivo del proyecto
+Adaptar y ampliar DiceMaster para WoW: Forever, aprovechando los
+sistemas originales de tiradas y rasgos y desarrollando herramientas de
+rol:
+- Libro de Conjuros y biblioteca de hechizos.
+- Editor de Hechizos.
+- Hoja de Personaje (StatsFrame).
+- Futuro motor de lanzamiento y seguimiento (SpellTracker).
+La adaptación debe tener en cuenta las diferencias de API y
+comportamiento de WoW: Forever.
+2. Estado general
+Se mantiene como base el estado descrito en el informe anterior:
+- Sistema de normalización de nombres implementado.
+- Motor de tiradas y RollTracker adaptados.
+- Biblioteca de hechizos y selector múltiple funcionales.
+- Editor de hechizos conectado con los datos del personaje.
+- StatsFrame en desarrollo avanzado.
+- Motor completo de lanzamiento y SpellTracker todavía pendientes.
+3. Trabajo realizado el 8 de diciembre
+3.1. Depuración del aspecto apagado de los hechizos
+Se investigó por qué algunos iconos de hechizos aparecían visualmente
+apagados.
+
+Durante la revisión se comprobaron varios componentes:
+- Me.Spellbook_UpdateGrid(): la cuadrícula principal crea sus
+  botones manualmente y asigna la textura del icono. En el código
+  revisado no se encontró una instrucción que desaturase o redujese la
+  opacidad inicial de esos iconos.
+- Me.Spellbook_CastSpell(): se comprobó que la función se ocupa de
+  la tirada y no modifica directamente el aspecto de los botones.
+- DiceMasterSpellbookPickerButton: su XML corresponde a la plantilla
+  del selector, no a la cuadrícula principal.
+- DiceMasterSpellButton y SpellButton.lua: se revisaron sus
+  elementos y métodos visuales. No se encontró en ellos la causa
+  concreta.
+- DiceMasterItemButton: se comprobó su plantilla XML. Incluye una
+  textura searchOverlay negra con alfa 0.8, pero está oculta por
+  defecto. La plantilla, por sí sola, no explicaba el problema.
+- Me.ItemButton_Init(): se comprobó que incorpora métodos al botón y
+  configura los scripts OnEnter, OnLeave y OnUpdate; no aplica
+  directamente una transparencia al icono.
+3.2. Causa localizada
+El origen estaba en la actualización visual de los botones del
+SpellbookPicker, en la rama que trata los hechizos que ya están
+asignados a la página actual:
+if pickerLocked[spellKey] then
+    -- Ya está en la página: marcado y bloqueado.
+    button:SetAlpha(0.45)
+    SpellbookPicker_SetBorder(button, { 0.3, 0.8, 0.3 })
+La instrucción button:SetAlpha(0.45) reducía la opacidad del botón
+completo. Se cambió a:
+if pickerLocked[spellKey] then
+    -- Ya está en la página: marcado y bloqueado.
+    button:SetAlpha(1)
+    SpellbookPicker_SetBorder(button, { 0.3, 0.8, 0.3 })
+Con este cambio, los hechizos bloqueados siguen identificándose mediante
+el borde verde, pero ya no se muestran atenuados.
+
+Resultado comunicado: el usuario localizó el origen y aplicó el
+cambio de opacidad. La causa confirmada es la instrucción
+SetAlpha(0.45) en la rama pickerLocked del selector.
+3.3. Comprobación pendiente recomendada
+Conviene verificar que la función que refresca la cuadrícula del
+selector restablece button:SetAlpha(1) en las demás ramas o antes de
+evaluar cada estado. Así se evita que un botón reutilizado conserve una
+opacidad anterior al cambiar de estado, página o búsqueda.
+
+Esta comprobación es una recomendación preventiva; no debe considerarse
+una corrección adicional ya realizada.
+4. Componentes y archivos relacionados con esta incidencia
+  Componente                          Qué se revisó
+  Spellbook.lua                     Lógica de la cuadrícula principal y
+funciones del libro
+
+  SpellbookPicker                   Estado visual de hechizos
+seleccionados y bloqueados
+
+  DiceMasterSpellbookPickerButton   Plantilla XML del selector
+
+  DiceMasterSpellButton             Plantilla XML de botones de hechizo
+
+  SpellButton.lua                   Métodos visuales de botones de
+hechizo
+
+  DiceMasterItemButton              Plantilla XML de botones de objeto
+Me.ItemButton_Init()              Inicialización y scripts del botón
+La modificación identificada corresponde a la lógica Lua del
+SpellbookPicker, en la condición pickerLocked[spellKey]. No se ha
+establecido que sea necesario modificar las plantillas XML revisadas.
+5. Notas técnicas añadidas
+- SetAlpha() aplicado al botón afecta al conjunto del botón y no
+  únicamente al icono.
+- Para indicar que un hechizo ya está asignado al libro, se puede
+  conservar el borde verde sin reducir la opacidad.
+- No atribuir automáticamente al libro principal un estado visual que
+  pertenece al SpellbookPicker: son componentes distintos y deben
+  revisarse por separado.
+- Antes de modificar una plantilla XML, comprobar qué función y qué
+  contexto crean realmente los botones afectados.
+- Al depurar elementos visuales, rastrear tanto las instrucciones
+  SetAlpha, SetDesaturated y SetVertexColor como los overlays,
+  cooldowns y estados que puedan quedar activos.
+6. Hoja de ruta
+Se mantienen los siguientes objetivos del informe anterior:
+Editor de Hechizos
+- [x] Campos principales: nombre, escuela, descripción, icono,
+  lanzamiento, rango, cooldown y coste.
+- [x] Configuración de cargas.
+- [x] Selección del origen del daño.
+- [x] Conexión de Hit Roll con las habilidades.
+- [ ] Pulir la visualización y gestión de las cargas actuales.
+- [ ] Validar todos los campos antes del motor de lanzamiento.
+Panel de Estatus (StatsFrame)
+- [x] Secciones General, Habilidades y estructura de Armas.
+- [x] Conexión de armas con las tiradas del editor.
+- [ ] Terminar la gestión de armas.
+- [ ] Añadir modificadores de daño, sanación, crítico y celeridad.
+- [ ] Añadir defensas: armadura, esquiva y bloqueo.
+- [ ] Añadir resistencias: fuego, escarcha, naturaleza, sombra y
+  arcano.
+Motor de lanzamiento y seguimiento
+- [ ] Completar Spellbook_CastSpell.
+- [ ] Consumir recursos y calcular modificadores.
+- [ ] Resolver acierto, daño y sanación.
+- [ ] Aplicar efectos y cargas.
+- [ ] Crear SpellTracker y sincronizar resultados con el Master.
+Libro de Conjuros
+- [x] Biblioteca y selector múltiple.
+- [x] Añadir hechizos a los slots mediante identificadores.
+- [x] Corregir la atenuación no deseada de los botones bloqueados del
+  selector.
+- [ ] Completar y revisar la paginación.
+- [ ] Implementar movimiento de hechizos entre slots y páginas.
+- [ ] Implementar la asignación visual mediante clic derecho o
+  interacción equivalente.
+Última actualización: 8 de diciembre de 2026.
+
+Estado de la incidencia visual: causa localizada en
+button:SetAlpha(0.45) dentro de la rama pickerLocked del
+SpellbookPicker; cambiado a button:SetAlpha(1).

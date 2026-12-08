@@ -2980,7 +2980,7 @@
 			<Button name="$parentNewSpellButton" parentKey="newSpellButton" inherits="UIPanelButtonTemplate">
 				<Size x="120" y="22"/>
 				<Anchors>
-					<Anchor point="TOPLEFT" x="10" y="-5"/>
+					<Anchor point="BOTTOMLEFT" x="10" y="15"/> <!-- Cambia y="10" por y="15" -->				
 				</Anchors>
 				<Scripts>
 					<OnLoad>
@@ -2992,12 +2992,60 @@
 				</Scripts>
 			</Button>
 
+						<!-- Botón Importar Hechizo -->
+			<Button name="$parentImportSpellButton" parentKey="importSpellButton">
+				<Size x="28" y="26"/>
+				<Anchors>
+					<Anchor point="TOPRIGHT" x="-80" y="-10"/>
+				</Anchors>
+				<Layers>
+					<Layer level="OVERLAY">
+						<FontString parentKey="text" inherits="GameFontNormal" text="Im">
+							<Anchors><Anchor point="CENTER"/></Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnClick>
+						PlaySound(857)
+						StaticPopup_Show("DICEMASTER4_IMPORTSPELL")
+					</OnClick>
+				</Scripts>
+				<NormalTexture atlas="chatframe-button-up" useAtlasSize="true"/>
+				<PushedTexture atlas="chatframe-button-down" useAtlasSize="true"/>
+				<HighlightTexture atlas="chatframe-button-highlight" useAtlasSize="true" alphaMode="ADD"/>
+		    </Button>
+
+			<!-- Botón Exportar Hechizo -->
+			<Button name="$parentExportSpellButton" parentKey="exportSpellButton">
+				<Size x="28" y="26"/>
+				<Anchors>
+					<Anchor point="TOPRIGHT" x="-45" y="-10"/>
+				</Anchors>
+				<Layers>
+					<Layer level="OVERLAY">
+						<FontString parentKey="text" inherits="GameFontNormal" text="Ex">
+							<Anchors><Anchor point="CENTER"/></Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Scripts>
+					<OnClick>
+						PlaySound(857)
+						DiceMaster4.Spellbook_StartExportMode()
+					</OnClick>
+				</Scripts>
+				<NormalTexture atlas="chatframe-button-up" useAtlasSize="true"/>
+				<PushedTexture atlas="chatframe-button-down" useAtlasSize="true"/>
+				<HighlightTexture atlas="chatframe-button-highlight" useAtlasSize="true" alphaMode="ADD"/>
+		    </Button>
+
 			<!-- Botón "Añadir hechizos existentes" -->
 
 			<Button name="$parentAddSpellButton" parentKey="addSpellButton">
 				<Size x="28" y="26"/>
 					<Anchors>
-						<Anchor point="TOPRIGHT" x="-10" y="-3"/>
+						<Anchor point="TOPRIGHT" x="-10" y="-10"/>
 					</Anchors>
 
 				<NormalTexture atlas="chatframe-button-up" useAtlasSize="true"/>
