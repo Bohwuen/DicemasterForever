@@ -1548,9 +1548,6 @@ Me.frame:UnregisterAllEvents()
 
 function Me:OnEnable()
 	Me.SetupDB()
-	Me.SpellDB_Init()
-	Me.SpellDB_Migrate()
-	Me.SpellDB_CleanupOldData()
 	Me.MinimapButton_Init()
 	
 	-- Load settings and initialize stuff

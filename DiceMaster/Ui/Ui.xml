@@ -148,8 +148,7 @@
   <Include file="Ui\Editors\Book.xml"/>
   <Include file="Ui\Editors\SpellEditor.xml"/>
 
-  
-  <!-- Pickers -->
+    <!-- Pickers -->
   <Include file="Ui\Pickers\IconPicker.xml"/>
   <Include file="Ui\Pickers\SpellbookPicker.xml"/>
   <Include file="Ui\Pickers\TexturePicker.xml"/>
@@ -182,6 +181,5 @@
   <Include file="Ui\ExamineFrame.xml"/>
   <!-- UnitFrames (módulo integrado) -->
   <Include file="Ui\UnitFrames\Ui.xml"/>
-
 </Ui>
  
