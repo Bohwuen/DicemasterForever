@@ -22,6 +22,8 @@ function Me.SpellEditor_Open( spellID )
     frame.TitleRollType:SetText(L["Roll Type"])
     frame.RollDice.Title:SetText(L["Dice"])
     frame.RollMod.Title:SetText(L["Mod"])
+    frame.WeaponMultiplier.Title:SetText("Multiplicador")
+    frame.WeaponMod.Title:SetText(L["Adicional Mod"])
     frame.TitleDamageType:SetText(L["Damage Type"])
     frame.Desc.Title:SetText(L["Description"])
     frame.SaveButton:SetText(L["Save"])
@@ -43,7 +45,10 @@ function Me.SpellEditor_Open( spellID )
             
             frame.RollDice:SetText(spell.rollDice or "1d6")
             frame.RollMod:SetText(spell.rollMod or "0")
-            
+
+            frame.WeaponMultiplier:SetText(tostring(spell.weaponMultiplier or 1))
+            frame.WeaponMod:SetText(tostring(spell.weaponMod or 0))
+                        
             frame.Desc.EditBox:SetText(spell.desc or "")
             
             if spell.icon then
@@ -86,7 +91,18 @@ function Me.SpellEditor_Open( spellID )
             }
 
             UIDropDownMenu_SetText(frame.RollType, rollTexts[rollType] or L["None (No damage)"])
-            
+            local isWeaponRoll = rollType:find("weapon_", 1, true) ~= nil
+                if isWeaponRoll then
+                    frame.RollDice:Hide()
+                    frame.RollMod:Hide()
+                    frame.WeaponMultiplier:Show()
+                    frame.WeaponMod:Show()
+                else
+                    frame.RollDice:Show()
+                    frame.RollMod:Show()
+                    frame.WeaponMultiplier:Hide()
+                    frame.WeaponMod:Hide()
+                end
             UIDropDownMenu_SetSelectedValue(frame.DamageType, spell.damageType or "Físico")
             UIDropDownMenu_SetText(frame.DamageType, spell.damageType or "Físico")
         end
@@ -100,6 +116,13 @@ function Me.SpellEditor_Open( spellID )
         frame.ManaCost:SetText("0")
         frame.RollDice:SetText("1d6")
         frame.RollMod:SetText("0")
+        frame.WeaponMultiplier:SetText("1")
+        frame.WeaponMod:SetText("0")
+
+        frame.RollDice:Show()
+        frame.RollMod:Show()
+        frame.WeaponMultiplier:Hide()
+        frame.WeaponMod:Hide()
         frame.Desc.EditBox:SetText("")
         frame.IconButton.icon:SetTexture("Interface/Icons/inv_misc_questionmark")
         
@@ -143,6 +166,8 @@ function Me.SpellEditor_Save()
 
     local rollDice = frame.RollDice:GetText()
     local rollMod = frame.RollMod:GetText()
+    local weaponMultiplier = math.max(1, tonumber(frame.WeaponMultiplier:GetText()) or 1)
+    local weaponMod = tonumber(frame.WeaponMod:GetText()) or 0
 
     local chargeType = UIDropDownMenu_GetSelectedValue(frame.ChargeType) or "none"
     local rollType = UIDropDownMenu_GetSelectedValue(frame.RollType) or "none"
@@ -167,6 +192,8 @@ function Me.SpellEditor_Save()
         rollType = rollType,
         rollDice = rollDice,
         rollMod = rollMod,
+        weaponMultiplier = weaponMultiplier,
+        weaponMod = weaponMod,
         damageType = damageType,
         hitRollStat = hitRollStat,
     }
@@ -247,7 +274,7 @@ function Me.SpellEditor_HitRoll_OnLoad(self)
 
     if Me.Profile.skills then
         for _, skill in ipairs(Me.Profile.skills) do
-            if skill.type ~= "header" then
+            if skill.type ~= "header" and skill.showOnMenu then
                 info = UIDropDownMenu_CreateInfo()
                 info.text = skill.name
                 info.value = skill.name
@@ -301,12 +328,20 @@ function Me.SpellEditor_RollType_OnLoad(self)
             UIDropDownMenu_SetSelectedValue(self, opt.value)
             UIDropDownMenu_SetText(self, opt.text)
             
-            if opt.value:find("weapon_") then
-                DiceMasterSpellEditor.RollDice:Hide()
-                DiceMasterSpellEditor.RollMod:Hide()
+            local frame = DiceMasterSpellEditor
+
+            if opt.value:find("weapon_", 1, true) then
+                frame.RollDice:Hide()
+                frame.RollMod:Hide()
+
+                frame.WeaponMultiplier:Show()
+                frame.WeaponMod:Show()
             else
-                DiceMasterSpellEditor.RollDice:Show()
-                DiceMasterSpellEditor.RollMod:Show()
+                frame.RollDice:Show()
+                frame.RollMod:Show()
+
+                frame.WeaponMultiplier:Hide()
+                frame.WeaponMod:Hide()
             end
         end
         UIDropDownMenu_AddButton(info)

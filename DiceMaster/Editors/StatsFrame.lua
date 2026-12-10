@@ -280,7 +280,7 @@ end
 
         if Me.Profile.skills then
             for _, skill in ipairs(Me.Profile.skills) do
-                if skill.type ~= "header" then
+                if skill.type ~= "header" and skill.showOnMenu then
                     info = UIDropDownMenu_CreateInfo()
                     info.text = skill.name
                     info.value = skill.name
@@ -304,12 +304,14 @@ end
             damageType = "Físico",
             hitStat = "none",
             hitStatText = "Ninguno",
-            damageMod = "0" -- NUEVO CAMPO
+            damageMod = "0",
+            damageMultiplier = 1
         }
 
         weapon.hitStat = weapon.hitStat or "none"
         weapon.hitStatText = weapon.hitStatText or "Ninguno"
         weapon.damageMod = weapon.damageMod or "0" -- NUEVO CAMPO
+        weapon.damageMultiplier = tonumber(weapon.damageMultiplier) or 1
         Me.Profile.weapons[weaponIndex] = weapon
 
         local row = CreateFrame("Frame", nil, weaponsFrame)
@@ -459,7 +461,7 @@ end
         end)
 
         local damageLabel = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-        damageLabel:SetPoint("LEFT", modBox, "RIGHT", 8, 0)
+        damageLabel:SetPoint("LEFT", multiplierBox, "RIGHT", 5, 0)
         damageLabel:SetText(weapon.damageType or "Físico")
         row.damageLabel = damageLabel
 
@@ -471,17 +473,48 @@ end
         rollDamageBtn:SetPushedTexture("Interface/Buttons/UI-GroupLoot-Dice-Down")
         rollDamageBtn:SetHighlightTexture("Interface/Buttons/UI-GroupLoot-Dice-Highlight", "ADD")
         rollDamageBtn:SetScript("OnClick", function()
-            local dice = Me.Profile.weapons[weaponIndex].roll or "1d6"
-            local dmgType = Me.Profile.weapons[weaponIndex].damageType or "Físico"
-            local mod = Me.Profile.weapons[weaponIndex].damageMod
-            
-            -- Si hay modificador (ej: +2), lo concatenamos a la tirada
-            if mod and mod ~= "" and mod ~= "0" then
-                if not mod:find("[+-]") then mod = "+" .. mod end
-                dice = dice .. mod
+            local weapon = Me.Profile.weapons[weaponIndex]
+            if not weapon then return end
+
+            local dice = weapon.roll or "1D6"
+            local dmgType = weapon.damageType or "Físico"
+
+            local multiplier = math.max(1, math.floor(tonumber(weapon.damageMultiplier) or 1))
+            local damageMod = tonumber(weapon.damageMod) or 0
+
+            -- Separar cantidad de dados, caras y modificador de la tirada original
+            local count, sides, sign, bonus = dice:match(
+                "^%s*(%d*)[dD](%d+)%s*([+-]?)%s*(%d*)%s*$"
+            )
+
+            if not count then
+                print("|cffff0000DiceMaster: formato de dado de daño no válido: " .. dice .. "|r")
+                return
             end
-            
-            Me.Roll(dice, "Daño " .. dmgType .. "")
+
+            -- Calcular cantidad final de dados
+            count = tonumber(count) or 1
+            count = count * multiplier
+
+            -- Conservar el modificador original y sumar el modificador del arma
+            bonus = tonumber(bonus) or 0
+
+            if sign == "-" then
+                bonus = -bonus
+            end
+
+            bonus = bonus + damageMod
+
+            -- Construir la tirada definitiva
+            local finalDice = tostring(count) .. "D" .. sides
+
+            if bonus > 0 then
+                finalDice = finalDice .. "+" .. bonus
+            elseif bonus < 0 then
+                finalDice = finalDice .. bonus
+            end
+
+            Me.Roll(finalDice, "Daño " .. dmgType)
         end)
         rollDamageBtn:SetScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -514,15 +547,27 @@ end
     weaponsFrame:SetHeight(weaponsFrameHeight)
     PlaceElement(weaponsFrame, weaponsFrameHeight + 10)
 
+
+
     -- =========================================================================
     -- 3. MODIFICADORES
     -- =========================================================================
 
-    Me.Profile.spellDamage = tonumber(Me.Profile.spellDamage) or 0
-    Me.Profile.spellHealing = tonumber(Me.Profile.spellHealing) or 0
+    Me.Profile.damageModifiers = Me.Profile.damageModifiers or {}
+
+    -- Migrar los valores anteriores para no perder la configuración guardada.
+    Me.Profile.damageModifiers.spellDamage =
+        tonumber(Me.Profile.damageModifiers.spellDamage)
+        or tonumber(Me.Profile.spellDamage) or 0
+
+    Me.Profile.damageModifiers.spellHealing =
+        tonumber(Me.Profile.damageModifiers.spellHealing)
+        or tonumber(Me.Profile.spellHealing) or 0
+
     local modifiersFrame = CreateFrame("Frame", nil, content, "BackdropTemplate")
-    modifiersFrame:SetSize(280, 76)
-    PlaceElement(modifiersFrame, 76) 
+    modifiersFrame:SetSize(280, 236)
+    PlaceElement(modifiersFrame, 236)
+
     modifiersFrame:SetBackdrop({
         edgeFile = "Interface/Tooltips/UI-Tooltip-Border",
         edgeSize = 12,
@@ -534,33 +579,56 @@ end
     modifiersTitle:SetPoint("TOP", 0, -7)
     modifiersTitle:SetText("|cFFFFD100" .. L["MODIFIERS"] .. "|r")
 
+    -- Una única función para todas las filas.
     local function CreateModifierRow(labelText, profileKey, yPos)
+        Me.Profile.damageModifiers[profileKey] =
+            tonumber(Me.Profile.damageModifiers[profileKey]) or 0
+
         local label = modifiersFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-        label:SetPoint("LEFT", modifiersFrame, "LEFT", 10, yPos)
+        label:SetPoint("TOPLEFT", modifiersFrame, "TOPLEFT", 10, yPos)
         label:SetText(labelText)
 
         local valueBox = CreateFrame("EditBox", nil, modifiersFrame, "InputBoxTemplate")
         valueBox:SetSize(45, 18)
-        valueBox:SetPoint("RIGHT", modifiersFrame, "RIGHT", -12, yPos)
+        valueBox:SetPoint("TOPRIGHT", modifiersFrame, "TOPRIGHT", -12, yPos)
         valueBox:SetAutoFocus(false)
         valueBox:SetNumeric(true)
-        valueBox:SetText(tostring(Me.Profile[profileKey]))
+        valueBox:SetText(tostring(Me.Profile.damageModifiers[profileKey]))
 
         SetAutoSave(valueBox, function(self)
             local value = tonumber(self:GetText()) or 0
-            Me.Profile[profileKey] = value
+            Me.Profile.damageModifiers[profileKey] = value
             self:SetText(tostring(value))
         end)
 
         valueBox:SetScript("OnEscapePressed", function(self)
-            self:SetText(tostring(Me.Profile[profileKey]))
+            self:SetText(tostring(Me.Profile.damageModifiers[profileKey]))
             self.lastSavedText = self:GetText()
             self:ClearFocus()
         end)
     end
 
-    CreateModifierRow(L["SPELL_DAMAGE"], "spellDamage", 0)
-    CreateModifierRow(L["SPELL_HEALING"], "spellHealing", -20)
+    -- Todas las entradas comparten la misma tabla y distribución.
+    local modifierRows = {
+        { L["SPELL_DAMAGE"], "spellDamage" },
+        { L["SPELL_HEALING"], "spellHealing" },
+        { L["PHYSICAL_DAMAGE"], "Físico" },
+        { L["FIRE_DAMAGE"], "Fuego" },
+        { L["FROST_DAMAGE"], "Frío" },
+        { L["NATURE_DAMAGE"], "Naturaleza" },
+        { L["SHADOW_DAMAGE"], "Sombra" },
+        { L["ARCANE_DAMAGE"], "Arcano" },
+        { L["FEL_DAMAGE"], "Vil" },
+        { L["HOLY_DAMAGE"], "Luz" },
+    }
+
+    local yPos = -25
+
+    for _, modifier in ipairs(modifierRows) do
+        CreateModifierRow(modifier[1], modifier[2], yPos)
+        yPos = yPos - 19
+    end
+
     table.insert(Me.StatsFrame_Buttons, modifiersFrame)
 
     -- =========================================================================

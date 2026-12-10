@@ -257,6 +257,61 @@
         </Scripts>
       </EditBox>
 
+
+      <!-- Multiplicador adicional del daño del arma -->
+      <EditBox name="$parentWeaponMultiplier" parentKey="WeaponMultiplier" font="GameFontNormalMed2" inherits="InputBoxTemplate" hidden="true">
+        <Size x="40" y="12"/>
+        <Anchors>
+          <Anchor point="TOPLEFT" relativeKey="$parent.RollDice" relativePoint="TOPLEFT" x="0" y="0"/>
+        </Anchors>
+        <Layers>
+          <Layer level="ARTWORK">
+            <FontString parentKey="Title" inherits="GameFontNormalLeft" text="Multiplicador">
+              <Anchors>
+                <Anchor point="BOTTOMLEFT" relativePoint="TOPLEFT" x="0" y="4"/>
+              </Anchors>
+            </FontString>
+          </Layer>
+        </Layers>
+        <Scripts>
+          <OnLoad>
+            self:SetAutoFocus(false)
+            self:SetNumeric(true)
+            self:SetTextColor(1, 1, 1)
+            self:SetText("1")
+          </OnLoad>
+          <OnEscapePressed function="EditBox_ClearFocus"/>
+          <OnEnterPressed function="EditBox_ClearFocus"/>
+        </Scripts>
+      </EditBox>
+
+      <!-- Modificador adicional del daño del arma -->
+      <EditBox name="$parentWeaponMod" parentKey="WeaponMod" font="GameFontNormalMed2" inherits="InputBoxTemplate" hidden="true">
+        <Size x="40" y="12"/>
+        <Anchors>
+          <Anchor point="LEFT" relativeKey="$parent.WeaponMultiplier" relativePoint="RIGHT" x="20" y="0"/>
+        </Anchors>
+        <Layers>
+          <Layer level="ARTWORK">
+            <FontString parentKey="Title" inherits="GameFontNormalLeft" text="Mod adicional">
+              <Anchors>
+                <Anchor point="BOTTOMLEFT" relativePoint="TOPLEFT" x="0" y="4"/>
+              </Anchors>
+            </FontString>
+          </Layer>
+        </Layers>
+        <Scripts>
+          <OnLoad>
+            self:SetAutoFocus(false)
+            self:SetTextColor(1, 1, 1)
+            self:SetText("0")
+          </OnLoad>
+          <OnEscapePressed function="EditBox_ClearFocus"/>
+          <OnEnterPressed function="EditBox_ClearFocus"/>
+        </Scripts>
+      </EditBox>
+
+
       <Button name="$parentDamageType" parentKey="DamageType" enableMouse="true" inherits="UIDropDownMenuTemplate">
         <Size x="180" y="22"/>
         <Anchors><Anchor point="TOPLEFT" relativeKey="$parent.TitleDamageType" relativePoint="BOTTOMLEFT" x="-20" y="-5"/></Anchors>

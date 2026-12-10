@@ -1668,10 +1668,16 @@ function Me.SkillFrame_ShowButton_OnClick( self, button )
 		return
 	end
 	
-	Me.Profile.skills[skillPosition].showOnMenu = not( Me.Profile.skills[skillPosition].showOnMenu );
-	self.visible = Me.Profile.skills[skillPosition].showOnMenu;
+	Me.Profile.skills[skillPosition].showOnMenu = not Me.Profile.skills[skillPosition].showOnMenu
+	self.visible = Me.Profile.skills[skillPosition].showOnMenu
+
 	Me.SkillFrame_UpdateSkills()
-	self:GetScript("OnEnter")( self );
+
+	if Me.StatsFrame_Update then
+		Me.StatsFrame_Update()
+	end
+
+	self:GetScript("OnEnter")(self)
 end
 
 function Me.SkillFrame_RollButton_OnClick( self, button )
