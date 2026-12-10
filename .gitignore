@@ -6,3 +6,4 @@
 
 # Ignorar también el contenido de las otras carpetas (opcional, pero asegura)
 !/.gitignore
+DiceMaster/dossier dicemaster.docx
