@@ -4,6 +4,26 @@ local L = LibStub("AceLocale-3.0"):GetLocale("DiceMaster")
 Me.StatsFrame_Buttons = {}
 
 function Me.StatsFrame_Update()
+        -- Guardado automático de campos editables
+        local function SetAutoSave(editBox, saveFunction)
+            editBox.lastSavedText = editBox:GetText()
+
+            local function Commit(self)
+                local currentText = self:GetText()
+
+                if currentText ~= self.lastSavedText then
+                    saveFunction(self)
+                    self.lastSavedText = self:GetText()
+                end
+            end
+
+            editBox:SetScript("OnEnterPressed", function(self)
+                Commit(self)
+                self:ClearFocus()
+            end)
+
+            editBox:SetScript("OnEditFocusLost", Commit)
+        end
     local frame = DiceMasterStatsFrame
     if not frame then return end
 
@@ -86,17 +106,10 @@ function Me.StatsFrame_Update()
     baseBox:SetText(baseValue or 10)
 
     if onSaveBase then
-        baseBox:SetTextColor(1, 1, 1)
-        baseBox:SetScript("OnEnterPressed", function(self)
-            local val = tonumber(self:GetText()) or baseValue
+        SetAutoSave(baseBox, function(self)
+            local val = tonumber(self:GetText()) or baseValue or 10
             onSaveBase(val)
             self:SetText(tostring(val))
-            self:ClearFocus()
-        end)
-    else
-        baseBox:SetTextColor(0.5, 0.5, 0.5)
-        baseBox:SetScript("OnEnterPressed", function(self)
-            self:ClearFocus()
         end)
     end
 
@@ -105,32 +118,78 @@ function Me.StatsFrame_Update()
     modBox:SetSize(30, 18)
     modBox:SetPoint("LEFT", baseBox, "RIGHT", 3, 0)
     modBox:SetText(modValue or 0)
-    modBox:SetScript("OnEnterPressed", function(self)
+
+    SetAutoSave(modBox, function(self)
         local val = tonumber(self:GetText()) or 0
         onSaveMod(val)
         self:SetText(tostring(val))
-        self:ClearFocus()
     end)
 
     table.insert(Me.StatsFrame_Buttons, row)
 end
 
 
-    CreateGeneralRow(L["HEALTH"], Me.db.profile.healthMaxBase or 10, Me.db.profile.healthMod or 0,
+    CreateGeneralRow(L["HEALTH"],
+        Me.db.profile.healthMaxBase or 10,
+        Me.db.profile.healthMod or 0,
+
+        -- Guardar modificador
         function(val)
             Me.db.profile.healthMod = val
             Me.db.profile.healthMax = (Me.db.profile.healthMaxBase or 10) + val
             Me.db.profile.health = Me.db.profile.healthMax
-            Me.RefreshHealthbarFrame(DiceMasterChargesFrame.healthbar, Me.db.profile.health, Me.db.profile.healthMax, Me.db.profile.armor)
+
+            Me.RefreshHealthbarFrame(
+                DiceMasterChargesFrame.healthbar,
+                Me.db.profile.health,
+                Me.db.profile.healthMax,
+                Me.db.profile.armor
+            )
+        end,
+
+        -- Guardar máximo base
+        function(val)
+            Me.db.profile.healthMaxBase = val
+            Me.db.profile.healthMax = val + (Me.db.profile.healthMod or 0)
+            Me.db.profile.health = Me.db.profile.healthMax
+
+            Me.RefreshHealthbarFrame(
+                DiceMasterChargesFrame.healthbar,
+                Me.db.profile.health,
+                Me.db.profile.healthMax,
+                Me.db.profile.armor
+            )
         end
     )
 
-    CreateGeneralRow(L["MANA"], Me.db.profile.manaMaxBase or 10, Me.db.profile.manaMod or 0,
+    CreateGeneralRow(L["MANA"],
+        Me.db.profile.manaMaxBase or 10,
+        Me.db.profile.manaMod or 0,
+
+        -- Guardar modificador
         function(val)
             Me.db.profile.manaMod = val
             Me.db.profile.manaMax = (Me.db.profile.manaMaxBase or 10) + val
             Me.db.profile.mana = Me.db.profile.manaMax
-            Me.RefreshManabarFrame(DiceMasterChargesFrame.manabar, Me.db.profile.mana, Me.db.profile.manaMax)
+
+            Me.RefreshManabarFrame(
+                DiceMasterChargesFrame.manabar,
+                Me.db.profile.mana,
+                Me.db.profile.manaMax
+            )
+        end,
+
+        -- Guardar máximo base
+        function(val)
+            Me.db.profile.manaMaxBase = val
+            Me.db.profile.manaMax = val + (Me.db.profile.manaMod or 0)
+            Me.db.profile.mana = Me.db.profile.manaMax
+
+            Me.RefreshManabarFrame(
+                DiceMasterChargesFrame.manabar,
+                Me.db.profile.mana,
+                Me.db.profile.manaMax
+            )
         end
     )
 
@@ -262,11 +321,16 @@ end
         nameBox:SetSize(100, 18)
         nameBox:SetPoint("TOPLEFT", row, "TOPLEFT", 0, -2)
         nameBox:SetAutoFocus(false)
-        nameBox:SetText(weapon.typeName or weapon.name or "")
-        nameBox:SetScript("OnEnterPressed", function(self)
+        nameBox:SetText(weapon.name or "")
+        local function SaveWeaponName(self)
             Me.Profile.weapons[weaponIndex].name = self:GetText()
-            self:ClearFocus()
+        end
+
+        SetAutoSave(nameBox, function(self)
+            Me.Profile.weapons[weaponIndex].name = self:GetText()
         end)
+
+        nameBox:SetScript("OnEditFocusLost", SaveWeaponName)
 
         local leftBox = CreateFrame("CheckButton", nil, row, "UICheckButtonTemplate")
         leftBox:SetSize(20, 20)
@@ -379,9 +443,8 @@ end
         rollBox:SetPoint("LEFT", rollLabel, "RIGHT", 5, 0)
         rollBox:SetAutoFocus(false)
         rollBox:SetText(weapon.roll or "")
-        rollBox:SetScript("OnEnterPressed", function(self)
+        SetAutoSave(rollBox, function(self)
             Me.Profile.weapons[weaponIndex].roll = self:GetText()
-            self:ClearFocus()
         end)
         row.rollBox = rollBox
 
@@ -391,9 +454,8 @@ end
         modBox:SetPoint("LEFT", rollBox, "RIGHT", 2, 0)
         modBox:SetAutoFocus(false)
         modBox:SetText(weapon.damageMod or "")
-        modBox:SetScript("OnEnterPressed", function(self)
+        SetAutoSave(modBox, function(self)
             Me.Profile.weapons[weaponIndex].damageMod = self:GetText()
-            self:ClearFocus()
         end)
 
         local damageLabel = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
@@ -484,15 +546,15 @@ end
         valueBox:SetNumeric(true)
         valueBox:SetText(tostring(Me.Profile[profileKey]))
 
-        valueBox:SetScript("OnEnterPressed", function(self)
+        SetAutoSave(valueBox, function(self)
             local value = tonumber(self:GetText()) or 0
             Me.Profile[profileKey] = value
             self:SetText(tostring(value))
-            self:ClearFocus()
         end)
 
         valueBox:SetScript("OnEscapePressed", function(self)
             self:SetText(tostring(Me.Profile[profileKey]))
+            self.lastSavedText = self:GetText()
             self:ClearFocus()
         end)
     end
@@ -538,15 +600,15 @@ end
         valueBox:SetNumeric(true)
         valueBox:SetText(tostring(Me.Profile.resistances[res]))
 
-        valueBox:SetScript("OnEnterPressed", function(self)
+        SetAutoSave(valueBox, function(self)
             local value = tonumber(self:GetText()) or 0
             Me.Profile.resistances[res] = value
             self:SetText(tostring(value))
-            self:ClearFocus()
         end)
 
         valueBox:SetScript("OnEscapePressed", function(self)
             self:SetText(tostring(Me.Profile.resistances[res]))
+            self.lastSavedText = self:GetText()
             self:ClearFocus()
         end)
         
@@ -619,9 +681,10 @@ end
             editBox:SetPoint("RIGHT", row, "RIGHT", -10, 0)
             editBox:SetAutoFocus(false)
             editBox:SetText(skill.tempRank or 0)
-            editBox:SetScript("OnEnterPressed", function(self)
-                Me.Profile.skills[skillIndex].tempRank = tonumber(self:GetText()) or 0
-                self:ClearFocus()
+            SetAutoSave(editBox, function(self)
+                local value = tonumber(self:GetText()) or 0
+                Me.Profile.skills[skillIndex].tempRank = value
+                self:SetText(tostring(value))
             end)
         end
         table.insert(Me.StatsFrame_Buttons, row)
