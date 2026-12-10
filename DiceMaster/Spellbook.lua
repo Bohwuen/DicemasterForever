@@ -55,7 +55,7 @@ end
 -- Crea un hechizo nuevo y lo guarda en la base de datos (sin ponerlo en la grid aún)
 
 function Me.Spellbook_CreateSpell(name, icon, desc)
-    local id = DiceMasterSpellDB.nextId
+    local id = Me.SpellDB_GetNextId()
     DiceMasterSpellDB.nextId = id + 1
 
     local spell = {
@@ -202,8 +202,7 @@ function Me.Spellbook_ImportSpell(base64)
     end
 
     -- Asignamos un ID global único.
-    local newId = DiceMasterSpellDB.nextId
-    DiceMasterSpellDB.nextId = newId + 1
+    local newId = Me.SpellDB_GetNextId()
     spell.id = newId
 
     -- Guardamos en la biblioteca compartida.
@@ -217,6 +216,7 @@ end
 
 
 -- Borra un hechizo de la biblioteca compartida y de las páginas de todos los perfiles.
+
 function Me.Spellbook_DeleteSpell(id)
     local spell = DiceMasterSpellDB.spells[id]
     if not spell then return false end
@@ -243,9 +243,14 @@ function Me.Spellbook_DeleteSpell(id)
         end
     end
 
+    -- Actualizar el siguiente ID disponible.
+    Me.SpellDB_GetNextId()
+
     print("|cff00ff00[DiceMaster]|r Hechizo eliminado de la biblioteca compartida:", name)
+
     return true
 end
+
 
 -- =========================================================================
 -- MENÚ CONTEXTUAL DEL SELECTOR DE HECHIZOS
@@ -665,7 +670,10 @@ end
 
 function Me.Spellbook_RollEffect(spellID)
     local spell = Me.Spellbook_GetSpell(spellID)
-    if not spell then return end
+    if not spell then
+        print("|cffff0000[DiceMaster]|r Hechizo inexistente.")
+        return
+    end
 
     local diceToRoll = "1d6"
     local modifier = 0
@@ -683,70 +691,162 @@ function Me.Spellbook_RollEffect(spellID)
             statBonus = Me.Profile.spellHealing or 0
         end
 
-    -- Daño de armas
-    elseif rollType:find("weapon_", 1, true) then
-        local targetWeapon = nil
+        -- Daño de armas
+        elseif rollType:find("weapon_", 1, true) then
 
-        if Me.Profile.weapons then
-            for _, w in ipairs(Me.Profile.weapons) do
-                if rollType == "weapon_right" and w.rightHand then
-                    targetWeapon = w
-                    break
-                elseif rollType == "weapon_left" and w.leftHand then
-                    targetWeapon = w
-                    break
-                elseif rollType == "weapon_twohand" and w.twoHands then
-                    targetWeapon = w
-                    break
-                elseif rollType == "weapon_dual" and w.rightHand and w.leftHand then
-                    targetWeapon = w
-                    break
+            local rightWeapon = nil
+            local leftWeapon = nil
+            local targetWeapon = nil
+
+            if Me.Profile.weapons then
+                for _, w in ipairs(Me.Profile.weapons) do
+                    if w.rightHand then
+                        rightWeapon = w
+                    end
+
+                    if w.leftHand then
+                        leftWeapon = w
+                    end
+
+                    if rollType == "weapon_twohand" and w.twoHands then
+                        targetWeapon = w
+                    end
                 end
+            end
+
+            if rollType == "weapon_dual" then
+                -- Comprobar que hay un arma en cada mano
+                if not rightWeapon or not leftWeapon then
+                    print("|cffff0000[DiceMaster]|r Necesitas un arma en cada mano.")
+                    return
+                end
+
+                -- Primera tirada: arma derecha
+                local rightRoll = rightWeapon.roll or "1d6"
+                local rightMod = tonumber(rightWeapon.damageMod) or 0
+
+                if rightMod > 0 then
+                    rightRoll = rightRoll .. "+" .. rightMod
+                elseif rightMod < 0 then
+                    rightRoll = rightRoll .. rightMod
+                end
+
+                Me.Roll(rightRoll, "Daño (mano derecha): " .. spell.name)
+
+                -- Segunda tirada: arma izquierda
+                local leftRoll = leftWeapon.roll or "1d6"
+                local leftMod = tonumber(leftWeapon.damageMod) or 0
+
+                if leftMod > 0 then
+                    leftRoll = leftRoll .. "+" .. leftMod
+                elseif leftMod < 0 then
+                    leftRoll = leftRoll .. leftMod
+                end
+
+                Me.Roll(leftRoll, "Daño (mano izquierda): " .. spell.name)
+
+                Me.Spellbook_Update()
+                return
+
+            elseif rollType == "weapon_right" then
+                targetWeapon = rightWeapon
+
+            elseif rollType == "weapon_left" then
+                targetWeapon = leftWeapon
+
+            elseif rollType == "weapon_twohand" then
+                targetWeapon = targetWeapon
+            end
+
+            if targetWeapon then
+                diceToRoll = targetWeapon.roll or "1d6"
+                modifier = tonumber(targetWeapon.damageMod) or 0
+            else
+                print("|cffff0000[DiceMaster]|r No tienes el arma requerida equipada.")
+                return
             end
         end
 
-        if targetWeapon then
-            diceToRoll = targetWeapon.roll or "1d6"
-            modifier = tonumber(targetWeapon.damageMod) or 0
-        else
-            print("|cffff0000[DiceMaster]|r No tienes el arma requerida equipada.")
-            diceToRoll = "1d1"
-        end
-    end
-
-    -- Gestionar cargas
+    -- Gestión de cargas generales
     local charges = 0
+    local consumeCharges = false
 
-    if spell.chargeType == "consume_mod" or spell.chargeType == "consume_dice" then
-        charges = Me.Profile.spellCharges or 0
+    if spell.chargeType == "gain1" then
+        Me.ModifyCharges(1)
+
+    elseif spell.chargeType == "gain2" then
+        Me.ModifyCharges(2)
+
+    elseif spell.chargeType == "consume_mod"
+        or spell.chargeType == "consume_dice" then
+
+        charges = Me.Profile.charges.count or 0
+
+        if charges <= 0 then
+            print("|cffff0000[DiceMaster]|r No tienes cargas para consumir.")
+            return
+        end
+
+        consumeCharges = true
 
         if spell.chargeType == "consume_mod" then
             statBonus = statBonus + charges
+
         elseif spell.chargeType == "consume_dice" then
-            diceToRoll = charges .. "d6"
+            local count, sides, sign, mod =
+                diceToRoll:match("^%s*(%d*)[dD](%d+)([+-]?)(%d*)%s*$")
+
+            if not count then
+                print("|cffff0000[DiceMaster]|r Fórmula de dados no válida: " .. tostring(diceToRoll))
+                return
+            end
+
+            count = count == "" and 1 or tonumber(count)
+            sides = tonumber(sides)
+
+            local originalMod = mod == "" and 0 or tonumber(mod)
+
+            if sign == "-" then
+                originalMod = -originalMod
+            end
+
+            -- Añadir cargas a la cantidad de dados
+            diceToRoll = (count + charges) .. "D" .. sides
+
+            -- Conservar modificador de la fórmula
+            if originalMod > 0 then
+                diceToRoll = diceToRoll .. "+" .. originalMod
+            elseif originalMod < 0 then
+                diceToRoll = diceToRoll .. originalMod
+            end
         end
-
-        Me.Profile.spellCharges = 0
-
-    elseif spell.chargeType == "gain1" then
-        Me.Profile.spellCharges = (Me.Profile.spellCharges or 0) + 1
-
-    elseif spell.chargeType == "gain2" then
-        Me.Profile.spellCharges = (Me.Profile.spellCharges or 0) + 2
     end
 
-    -- Ejecutar tirada
+    -- Construir fórmula final
     local finalMod = modifier + statBonus
     local rollString = diceToRoll
 
     if finalMod > 0 then
         rollString = rollString .. "+" .. finalMod
+    elseif finalMod < 0 then
+        rollString = rollString .. finalMod
     end
 
-    Me.Roll(rollString, "Daño de " .. spell.name)
+    -- Consumir cargas una vez validada la fórmula
+    if consumeCharges then
+        Me.ModifyCharges(-charges)
+    end
+
+    -- Ejecutar tirada
+    local rollLabel = rollType == "spell_healing"
+        and "Sanación de "
+        or "Daño de "
+
+    Me.Roll(rollString, rollLabel .. spell.name)
 
     Me.Spellbook_Update()
 end
+
 
 
 -- Función para llenar el menú con los hechizos de la BD
@@ -973,28 +1073,32 @@ function Me.Spellbook_UpdateGrid()
 
                     ToggleDropDownMenu(1, nil, SpellbookContextMenu, "cursor", 0, 0)
                 else
+
                     -- Gestionar clic simple y doble clic
                     if self.clickTimer then
-                        -- Segundo clic: cancelar prueba y ejecutar efecto
+                        -- Segundo clic: cancelar el lanzamiento y ejecutar el daño
                         self.clickTimer:Cancel()
                         self.clickTimer = nil
 
                         Me.Spellbook_RollEffect(self.spellID)
 
                     else
-                        -- Primer clic: comprobar y consumir maná
-                        if not Me.Spellbook_CheckMana(self.spellID) then
-                            return
-                        end
-
+                        -- Primer clic: esperar para distinguir clic simple de doble
                         local spellID = self.spellID
 
-                        -- Esperar para comprobar si llega un segundo clic
                         self.clickTimer = C_Timer.NewTimer(0.25, function()
                             self.clickTimer = nil
+
+                            -- Comprobar y consumir maná únicamente si es un clic simple
+                            if not Me.Spellbook_CheckMana(spellID) then
+                                return
+                            end
+
+                            -- Ejecutar la tirada de lanzamiento
                             Me.Spellbook_CastSpell(spellID)
                         end)
                     end
+
                 end
             end)
 
